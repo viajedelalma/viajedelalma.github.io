@@ -368,6 +368,79 @@ function nivelMes(lista) {
     ['Tu informe del mes según tu carta natal: el tono del mes, tus fechas y cómo acompañarlo.'], notas, botones);
 }
 
+/* ── Guía de Yule incluida en Premium (regalo vigente o suscripción de pago): el servidor decide y vuelve a comprobar al descargar. ── */
+function nivelYule() {
+  const boton = nodo('button', 'boton', 'Preparar mi guía'); boton.type = 'button';
+  const caja = nodo('div', 'descargas'); caja.setAttribute('aria-live', 'polite');
+  const seccion = nivel('informes', 'Guía de Yule · incluida en Premium', 'Disponible', false, 'Siete luces y una mañana',
+    ['Tu guía en PDF, en versión Noche para la pantalla y Papel para imprimir, y la meditación «La luz que vuelve».'],
+    ['Lo que descargues se queda contigo, aunque dejes Premium.'], [boton]);
+  seccion.appendChild(caja);
+  const gen = GEN, uid = USUARIO;
+  const vigente = () => gen === GEN && uid === USUARIO && seccion.isConnected;
+  // PDF: descargas/yule/. La meditación vive en el bucket «audio» (descarga v5 y v6).
+  const CARPETAS = { pantalla: '/storage/v1/object/sign/descargas/yule/', imprimir: '/storage/v1/object/sign/descargas/yule/',
+    audio_descarga: '/storage/v1/object/sign/audio/' };
+  const firmado = (v, k) => {
+    try { const u = new URL(v); return u.protocol === 'https:' && u.origin === SUPABASE_URL && !u.username && !u.password &&
+      Object.prototype.hasOwnProperty.call(CARPETAS, k) && u.pathname.startsWith(CARPETAS[k]) && !!u.searchParams.get('token'); } catch (_) { return false; }
+  };
+  // Plazos con un reloj que no cambia si el móvil va adelantado o atrasado (REV-2911-YULEPREM 02).
+  const mono = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  let reloj;
+  boton.addEventListener('click', async () => {
+    if (boton.disabled) return;
+    clearTimeout(reloj); vacia(caja); boton.disabled = true;
+    caja.textContent = 'Estamos comprobando tu Premium y preparando los archivos…';
+    let j = null, t0 = 0, t1 = 0;
+    try {
+      const s = await cuentaActual();
+      if (!vigente()) return;
+      if (!s || s.user.id !== uid) { limpia(); return; }
+      t0 = mono();
+      const r = await fetch(`${SUPABASE_URL}/functions/v1/descarga?p=yule`, {
+        headers: { Authorization: `Bearer ${s.access_token}`, apikey: SUPABASE_ANON },
+        cache: 'no-store', signal: AbortSignal.timeout(15000),
+      });
+      if (r.ok) j = await r.json();
+      t1 = mono();
+      const actual = await cuentaActual();
+      if (!vigente()) return;
+      if (!actual || actual.user.id !== uid) { limpia(); return; }
+    } catch (_) { j = null; }
+    if (!vigente()) return;
+    boton.disabled = false; vacia(caja);
+    const a = j && j.ok === true && j.archivos;
+    // Lo que dura, con las dos horas del servidor; se descuenta entero lo que tardó la petición.
+    const dura = j ? Date.parse(j.caduca_en) - Date.parse(j.ahora) : NaN;
+    const ms = dura - (t1 - t0);
+    const hasta = t1 + ms; // en el reloj de mono()
+    if (!a || !firmado(a.pantalla, 'pantalla') || !firmado(a.imprimir, 'imprimir') || !Number.isFinite(dura) || dura <= 0 || dura > 301000 || !(ms > 0)) {
+      caja.textContent = 'No hemos podido preparar la guía. Vuelve a intentarlo en un momento; si sigue sin salir, responde a cualquiera de nuestros correos y te ayudamos.';
+      return;
+    }
+    const caduca = () => {
+      if (!vigente()) return;
+      vacia(caja); caja.textContent = 'Los enlaces han caducado. Puedes prepararlos de nuevo.';
+      boton.textContent = 'Preparar enlaces nuevos'; boton.hidden = false;
+    };
+    const etiquetas = { pantalla: 'Noche · para la pantalla', imprimir: 'Papel · para imprimir', audio_descarga: 'La meditación' };
+    Object.keys(etiquetas).forEach(k => {
+      if (!firmado(a[k], k)) return;
+      const enlaceArchivo = enlace(etiquetas[k], a[k]); enlaceArchivo.rel = 'noopener noreferrer';
+      enlaceArchivo.addEventListener('click', e => {
+        if (!vigente() || mono() >= hasta) { e.preventDefault(); caduca(); return; }
+        mide(`mi-espacio-yule-${k}`);
+      });
+      caja.appendChild(enlaceArchivo);
+    });
+    boton.hidden = true; // los enlaces son lo importante; el botón vuelve cuando caducan
+    reloj = setTimeout(caduca, ms);
+    mide('mi-espacio-yule-preparada');
+  });
+  return seccion;
+}
+
 /* ── Lo que has pedido ── */
 const ETIQUETA_DESCARGA = { pantalla: 'Para la pantalla', imprimir: 'Para imprimir', guia: 'La guía', audio_descarga: 'El audio' };
 async function descarga(c, li, boton) {
@@ -486,6 +559,7 @@ function pinta(j) {
   $('e-cuenta').textContent = `Has entrado con ${j.correo || ''}`;
   const niveles = $('e-niveles'); vacia(niveles);
   niveles.appendChild(nivelPremium(j.premium));
+  if (j.yule && j.yule.disponible === true) niveles.appendChild(nivelYule());
   if (j.resumen) niveles.appendChild(nivelResumen(j.resumen));
   if (Array.isArray(j.mes) && j.mes.length) niveles.appendChild(nivelMes(j.mes));
   pintaCompras(j.compras, j.correo || 'tu correo');
