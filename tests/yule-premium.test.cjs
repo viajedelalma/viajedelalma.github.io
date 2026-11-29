@@ -15,19 +15,20 @@ class Nodo {
   click(e={preventDefault(){}}) { return this.listeners.click?.(e); }
 }
 function escena() {
-  let reloj = 1000000, sesion = {user:{id:'a'},access_token:'token-a'}, temporizador, resolver;
+  let reloj = 1000000, sesion = {user:{id:'a'},access_token:'token-a'}, temporizador, resolver, plazo;
   const llamadas=[],eventos=[];
-  const c = { URL, Date:{now:()=>reloj,parse:Date.parse}, AbortSignal, GEN:1, USUARIO:'a', SUPABASE_URL:BASE, SUPABASE_ANON:'publica',
+  let movil = 0; // desfase del reloj del móvil respecto al servidor (Date.now); mono() no se ve afectado
+  const c = { URL, Date:{now:()=>reloj+movil,parse:Date.parse}, performance:{now:()=>reloj}, AbortSignal, GEN:1, USUARIO:'a', SUPABASE_URL:BASE, SUPABASE_ANON:'publica',
     nodo:(...a)=>new Nodo(...a), enlace:(t,u)=>Object.assign(new Nodo('a','',t),{href:u}),
     nivel:(_i,_e,_est,_apag,t,_par,_not,acciones)=>Object.assign(new Nodo('section','',t),{children:acciones}),
     cuentaActual:async()=>sesion, vacia:n=>{n.children=[];n.textContent='';},
     limpia:()=>{c.GEN++;c.USUARIO=null;}, mide:e=>eventos.push(e),
-    setTimeout:f=>(temporizador=f,1), clearTimeout(){},
+    setTimeout:(f,ms)=>(temporizador=f,plazo=ms,1), clearTimeout(){},
     fetch:async(u,o)=>{llamadas.push({u,o});return {ok:true,json:async()=>respuesta};}
   };
-  let respuesta={ok:true,archivos:{pantalla:signed('noche.pdf'),imprimir:signed('papel.pdf'),audio_descarga:audio('meditacion-15-la-luz-que-vuelve.mp3')},caduca_en:new Date(reloj+300000).toISOString()};
+  let respuesta={ok:true,archivos:{pantalla:signed('noche.pdf'),imprimir:signed('papel.pdf'),audio_descarga:audio('meditacion-15-la-luz-que-vuelve.mp3')},caduca_en:new Date(reloj+290000).toISOString(),ahora:new Date(reloj).toISOString()};
   vm.createContext(c);vm.runInContext(funcion,c);const card=c.nivelYule(),[boton,caja]=card.children;
-  return {c,card,boton,caja,llamadas,eventos,setSesion:s=>sesion=s,setRespuesta:r=>respuesta=r,
+  return {c,card,boton,caja,llamadas,eventos,setSesion:s=>sesion=s,setRespuesta:r=>respuesta=r,setMovil:d=>movil=d,ultimoPlazo:()=>plazo,
     setAhora:n=>reloj=n,caduca:()=>temporizador(),valida:()=>respuesta,
     pausa:()=>{c.fetch=async(u,o)=>{llamadas.push({u,o});return new Promise(r=>resolver=r);};},
     resuelve:()=>resolver({ok:true,json:async()=>respuesta})};
@@ -47,7 +48,8 @@ test('envía el token actual en cabecera, prepara ambos PDF y no filtra identifi
 test('nunca expone enlaces incompletos, externos, públicos, maliciosos o demasiado duraderos',async()=>{
   for(const altera of [r=>r.ok=false,r=>delete r.archivos.imprimir,r=>r.archivos.pantalla='https://otro.es/x',
     r=>r.archivos.imprimir='javascript:alert(1)',r=>r.archivos.pantalla=BASE+'/storage/v1/object/public/descargas/yule/x',
-    r=>r.caduca_en=new Date(1400000).toISOString(),r=>r.caduca_en='incorrecta']) {
+    r=>r.caduca_en=new Date(1400000).toISOString(),r=>r.caduca_en='incorrecta',r=>delete r.ahora,
+    r=>r.ahora=new Date(1300000).toISOString(),r=>r.ahora='incorrecta']) {
     const e=escena();altera(e.valida());await e.boton.click();assert.equal(e.caja.children.length,0);assert.match(e.caja.textContent,/No hemos podido/);assert.equal(e.eventos.length,0);
   }
 });
@@ -85,4 +87,16 @@ test('los textos no hablan de «suscripción»: valen también para quien tiene 
 test('con los enlaces listos se esconde el botón; vuelve cuando caducan',async()=>{
   const e=escena();await e.boton.click();assert.equal(e.boton.hidden,true);
   e.caduca();assert.equal(e.boton.hidden,false);assert.equal(e.boton.textContent,'Preparar enlaces nuevos');
+});
+test('el reloj del móvil adelantado o atrasado no cambia nada: manda la hora del servidor (REV-2911-YULEPREM 02)',async()=>{
+  for(const desfase of [-5000,0,5000,-3600000,3600000]){
+    const e=escena();e.setMovil(desfase);await e.boton.click();
+    assert.equal(e.caja.children.length,3,'desfase '+desfase);
+    assert.equal(e.ultimoPlazo(),290000,'desfase '+desfase);
+  }
+});
+test('lo que tarda la petición se descuenta del plazo',async()=>{
+  const e=escena();e.pausa();const p=e.boton.click();await new Promise(setImmediate);
+  e.setAhora(1004000);e.resuelve();await p;
+  assert.equal(e.caja.children.length,3);assert.equal(e.ultimoPlazo(),286000);
 });
