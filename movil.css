@@ -1,6 +1,9 @@
 /* WEB-NOV-2711. Solo móvil/tableta y solo páginas editoriales/comerciales.
    Los !important de tipografía sustituyen tamaños inline antiguos; no afectan
    a escritorio, impresión, SVG ni a las aplicaciones excluidas. */
+/* WEB-MOVIL-2911: Cinzel 500 para la barra de arriba; varias páginas solo lo
+   cargaban en ordenador y el rótulo salía con otra letra. */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500&display=swap");
 @media screen and (max-width: 1023px) {
   body[data-vda-page] {
     --vda-texto-movil: 18px;
@@ -133,4 +136,74 @@
   body[data-vda-page="inicio"] .ind { flex-direction: row; text-align: left; padding: 12px; }
   body[data-vda-page="inicio"] .ind-ico { flex: 0 0 44px; width: 44px; height: 44px; }
   body[data-vda-page] :is(.hemis .hemi, .selector .hemi, .hemi a, .hemi button) { white-space: normal; }
+}
+
+/* WEB-MOVIL-2911 · Barra de arriba en el móvil con «Mi espacio» (Gemma, 29-nov:
+   «es difícil encontrar mi espacio»). El menú solo existía en ordenador: en el
+   móvil no había ningún enlace a Mi espacio en las páginas interiores y en la
+   portada el botón quedaba debajo de las franjas de aviso. Se usa el mismo
+   <nav class="vda-desktop-nav"> de cada página: logo + nombre a la izquierda
+   (vuelve a la portada) y «Mi espacio» a la derecha, siempre visible al bajar.
+   El resto de enlaces del menú siguen solo en ordenador. */
+@media screen and (max-width: 1023px) {
+  body[data-vda-page] > .vda-desktop-nav[hidden] {
+    display: flex !important;
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 58px;
+    margin: 0;
+    padding: 8px 14px 8px 12px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    background: rgba(8, 6, 20, .94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(196, 154, 60, .32);
+  }
+  body[data-vda-page] > .vda-desktop-nav > a { display: none; }
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0; border: 0; text-decoration: none;
+    font: 500 13px/1.2 "Cinzel", Georgia, serif !important;
+    letter-spacing: .14em !important; color: #E8CE8C; white-space: nowrap;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand img {
+    display: block; width: 36px; height: 36px; border-radius: 50%;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand::after { content: "VIAJE DEL ALMA"; }
+  body[data-vda-page] > .vda-desktop-nav > a[href="/mi-espacio/"] {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; box-sizing: border-box; padding: 0 16px 0 13px;
+    border: 1px solid #C49A3C; border-radius: 999px;
+    background: rgba(196, 154, 60, .12); color: #F6E3AE; text-decoration: none;
+    font: 500 13px/1 "Cinzel", Georgia, serif !important;
+    letter-spacing: .1em !important; text-transform: uppercase; white-space: nowrap;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a[href="/mi-espacio/"]::before {
+    content: ""; flex: none; width: 17px; height: 17px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a[href="/mi-espacio/"]:active { background: rgba(196, 154, 60, .28); }
+  body[data-vda-page] > .vda-desktop-nav > a:focus-visible { outline: 2px solid #3C9AC4; outline-offset: 3px; }
+  /* La página 404 centra todo con flex: la barra se fija arriba. */
+  body[data-vda-page="no-encontrada"] > .vda-desktop-nav[hidden] { position: fixed; left: 0; right: 0; }
+  /* En la propia página de Mi espacio no hace falta el botón. */
+  body[data-vda-page="mi-espacio"] > .vda-desktop-nav > a[href="/mi-espacio/"] { display: none; }
+  /* El logo de cada página ya está en la barra: no se repite debajo. */
+  body[data-vda-page]:has(> .vda-desktop-nav) :is(div.marca, a.marca-mini) { display: none !important; }
+  /* Portada: el botón flotante de Mi espacio sobra con la barra, y «Música» baja
+     para no tapar el logo de la barra; se queda arriba y no flota sobre el texto. */
+  body[data-vda-page="inicio"] .mi-espacio-top { display: none !important; }
+  body[data-vda-page="inicio"] .musica { position: absolute !important; top: calc(70px + env(safe-area-inset-top)) !important; left: 12px !important; right: auto !important; }
+  /* Las anclas (#rituales, #novedades…) no se esconden bajo la barra. */
+  html:has(body[data-vda-page] > .vda-desktop-nav) { scroll-padding-top: 66px; }
+}
+@media screen and (max-width: 360px) {
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand::after { content: none; }
 }
