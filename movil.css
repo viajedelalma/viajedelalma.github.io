@@ -1,6 +1,9 @@
 /* WEB-NOV-2711. Solo móvil/tableta y solo páginas editoriales/comerciales.
    Los !important de tipografía sustituyen tamaños inline antiguos; no afectan
    a escritorio, impresión, SVG ni a las aplicaciones excluidas. */
+/* WEB-MOVIL-2911: Cinzel y Cormorant en el móvil para todas las páginas (varias
+   solo cargaban Cinzel en ordenador y la barra y los títulos salían con otra letra). */
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap");
 @media screen and (max-width: 1023px) {
   body[data-vda-page] {
     --vda-texto-movil: 18px;
@@ -133,4 +136,181 @@
   body[data-vda-page="inicio"] .ind { flex-direction: row; text-align: left; padding: 12px; }
   body[data-vda-page="inicio"] .ind-ico { flex: 0 0 44px; width: 44px; height: 44px; }
   body[data-vda-page] :is(.hemis .hemi, .selector .hemi, .hemi a, .hemi button) { white-space: normal; }
+}
+
+/* WEB-MOVIL-2911 · Barra de arriba en el móvil con «Mi espacio» (Gemma, 29-nov:
+   «es difícil encontrar mi espacio»). El menú solo existía en ordenador: en el
+   móvil no había ningún enlace a Mi espacio en las páginas interiores y en la
+   portada el botón quedaba debajo de las franjas de aviso. Se usa el mismo
+   <nav class="vda-desktop-nav"> de cada página: logo + nombre a la izquierda
+   (vuelve a la portada) y «Mi espacio» a la derecha, siempre visible al bajar.
+   El resto de enlaces del menú siguen solo en ordenador. */
+@media screen and (max-width: 1023px) {
+  body[data-vda-page] > .vda-desktop-nav[hidden] {
+    display: flex !important;
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 58px;
+    margin: 0;
+    padding: 8px 14px 8px 12px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    background: rgba(8, 6, 20, .94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(196, 154, 60, .32);
+  }
+  body[data-vda-page] > .vda-desktop-nav > a { display: none; }
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; padding: 0; border: 0; text-decoration: none;
+    font: 500 13px/1.2 "Cinzel", Georgia, serif !important;
+    letter-spacing: .14em !important; color: #E8CE8C; white-space: nowrap;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand img {
+    display: block; width: 36px; height: 36px; border-radius: 50%;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand::after { content: "VIAJE DEL ALMA"; }
+  body[data-vda-page] > .vda-desktop-nav > a[href="/mi-espacio/"] {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; box-sizing: border-box; padding: 0 16px 0 13px;
+    border: 1px solid #C49A3C; border-radius: 999px;
+    background: rgba(196, 154, 60, .12); color: #F6E3AE; text-decoration: none;
+    font: 500 13px/1 "Cinzel", Georgia, serif !important;
+    letter-spacing: .1em !important; text-transform: uppercase; white-space: nowrap;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a[href="/mi-espacio/"]::before {
+    content: ""; flex: none; width: 17px; height: 17px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8.5' r='4'/%3E%3Cpath d='M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  body[data-vda-page] > .vda-desktop-nav > a[href="/mi-espacio/"]:active { background: rgba(196, 154, 60, .28); }
+  body[data-vda-page] > .vda-desktop-nav > a:focus-visible { outline: 2px solid #3C9AC4; outline-offset: 3px; }
+  /* La página 404 centra todo con flex: la barra se fija arriba. */
+  body[data-vda-page="no-encontrada"] > .vda-desktop-nav[hidden] { position: fixed; left: 0; right: 0; }
+  /* En la propia página de Mi espacio no hace falta el botón. */
+  body[data-vda-page="mi-espacio"] > .vda-desktop-nav > a[href="/mi-espacio/"] { display: none; }
+  /* El logo de cada página ya está en la barra: no se repite debajo. */
+  body[data-vda-page]:has(> .vda-desktop-nav) :is(div.marca, a.marca-mini) { display: none !important; }
+  /* Portada: el botón flotante de Mi espacio sobra con la barra, y «Música» baja
+     para no tapar el logo de la barra; se queda arriba y no flota sobre el texto. */
+  body[data-vda-page="inicio"] .mi-espacio-top { display: none !important; }
+  body[data-vda-page="inicio"] .musica { position: absolute !important; top: calc(70px + env(safe-area-inset-top)) !important; left: 12px !important; right: auto !important; }
+  /* Las anclas (#rituales, #novedades…) no se esconden bajo la barra. */
+  html:has(body[data-vda-page] > .vda-desktop-nav) { scroll-padding-top: 66px; }
+}
+@media screen and (max-width: 360px) {
+  body[data-vda-page] > .vda-desktop-nav > a.vda-nav-brand::after { content: none; }
+}
+
+/* WEB-MOVIL-2911 (2) · Gemma, 29-nov: «las dos cosas»: que todas las páginas se
+   vean de la misma web y que la portada sea más corta.
+   1) Una sola letra, como ya está en ordenador (escritorio.css): títulos en
+      Cinzel y todo lo demás en Cormorant Garamond. Karla deja de usarse en el
+      móvil cambiando las variables de cada página, sin tocar su HTML.
+   2) Portada: tarjetas compactas (miniatura a la izquierda) en Novedades,
+      productos y regalo, como ya estaban los rituales. */
+@media screen and (max-width: 1023px) {
+  body[data-vda-page] {
+    --display: "Cinzel", Georgia, serif;
+    --titulo: "Cinzel", Georgia, serif;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --cuerpo: "Cormorant Garamond", Georgia, serif;
+    --sans: "Cormorant Garamond", Georgia, serif;
+    --vda-texto-movil: 20px;
+    font-family: "Cormorant Garamond", Georgia, serif;
+  }
+  body[data-vda-page] :is(input, select, textarea, button) { font-family: "Cormorant Garamond", Georgia, serif; }
+  body[data-vda-page] :is(input, select, textarea) { font-size: 20px !important; }
+  /* Cormorant es más pequeña que Karla a igual tamaño: notas y pies a 18 px. */
+  body[data-vda-page] :is(small, figcaption, caption, td, th, label, .nota, .chica,
+    .ayuda, .pista, .pista-inline, .aviso, .aviso-f, .aviso-frio, .aviso-informe,
+    .aviso-correo, .aviso-mundo, .error, .rescate, .revisa-correo, .entrega,
+    .legal, .fuente, .fuentes, .acepto, .etsy, .nota-hemis, .letra-chica,
+    .descarga-nota, .cta-web-nota, .rp-nota, .te-llega, .garantias,
+    .pie, footer, footer p, footer nav, .contador, .paginas-pie, .paginas-desliza,
+    .portada-nota, .prod-nota, .vda-muestra-ayuda, .vda-mapa-nota,
+    .vda-muestras-dato, .vda-muestras-original, .vda-muestras-numero,
+    .check, .casilla, .rol-correo, .alma-fuente, .vinculo) { font-size: 18px !important; }
+  body[data-vda-page] :is(.pie, footer, .nota, .fuentes, .acepto, .check, .casilla,
+    .vda-muestras-dato) :is(p, li, a, span, small, label) { font-size: 18px !important; }
+  /* Rótulos en mayúsculas: Cinzel, como en la portada. */
+  body[data-vda-page] :is(.eyebrow, .etiqueta, .fecha, .rol, .rotulo, .cinta,
+    .aviso-ejemplo, .tema, .cta-web-nuevo, .t-etiqueta, .rp-etiqueta, .col-eti,
+    .lh-eti, .ti-eti, .eti, .nov-etiqueta, .redes-titulo, .ritual .fase, .miga,
+    .breadcrumb, .campo > label, form > label, .chips li) {
+    font-family: "Cinzel", Georgia, serif !important; font-weight: 500;
+  }
+  /* Títulos de las páginas interiores: Cinzel a un tamaño que cabe en el móvil. */
+  body[data-vda-page]:not([data-vda-page="inicio"]) h1 {
+    font-family: "Cinzel", Georgia, serif !important; font-weight: 400 !important;
+    font-size: 29px !important; line-height: 1.25 !important; letter-spacing: .02em !important;
+  }
+  body[data-vda-page]:not([data-vda-page="inicio"]) h1 em { font-style: normal; color: var(--oro-claro, #E8CE8C); }
+  body[data-vda-page]:not([data-vda-page="inicio"]) h2 {
+    font-family: "Cinzel", Georgia, serif !important; font-weight: 400 !important;
+    font-size: 23px !important; line-height: 1.3 !important; letter-spacing: .02em !important;
+  }
+  /* Botones principales: el mismo botón dorado de la portada en todas las páginas. */
+  body[data-vda-page] :is(.boton, .boton-b, .enlace-boton, button.principal, button[type="submit"]):not(#vda-cookies button) {
+    font-family: "Cinzel", Georgia, serif !important; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em !important;
+    border-radius: 4px !important; min-height: 48px; text-align: center; justify-content: center;
+  }
+
+  /* ── Portada ───────────────────────────────────────────── */
+  /* Novedades: miniatura a la izquierda y el texto al lado. */
+  body[data-vda-page="inicio"] #novedades .novedades-lista { gap: 14px; }
+  body[data-vda-page="inicio"] #novedades .nov-tarjeta {
+    display: grid; grid-template-columns: 104px minmax(0,1fr); grid-template-rows: auto 1fr;
+    gap: 0 14px; padding: 14px; align-items: start;
+  }
+  body[data-vda-page="inicio"] #novedades .nov-tarjeta > .prod-img { grid-column: 1; grid-row: 1 / 3; }
+  body[data-vda-page="inicio"] #novedades .nov-tarjeta[hidden] { display: none !important; }
+  body[data-vda-page="inicio"] #novedades .prod-img {
+    width: 104px; height: 104px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 3px; padding: 0;
+  }
+  body[data-vda-page="inicio"] #novedades .nov-portada { object-fit: contain; padding: 4px; }
+  body[data-vda-page="inicio"] #novedades .prod-cuerpo { padding: 0; display: contents; }
+  body[data-vda-page="inicio"] #novedades .prod-cuerpo > .nov-etiqueta { grid-column: 2; grid-row: 1; }
+  body[data-vda-page="inicio"] #novedades .prod-cuerpo > h3 { grid-column: 2; grid-row: 2; }
+  body[data-vda-page="inicio"] #novedades .nov-tarjeta h3 { font-size: 19px !important; line-height: 1.35; margin: 4px 0 0; align-self: start; }
+  body[data-vda-page="inicio"] #novedades .prod-frase,
+  body[data-vda-page="inicio"] #novedades .prod-pie { grid-column: 1 / -1; }
+  body[data-vda-page="inicio"] #novedades .prod-frase { margin-top: 12px; }
+  body[data-vda-page="inicio"] #novedades .prod-pie { padding-top: 12px; }
+  body[data-vda-page="inicio"] #novedades .btn { padding: 12px 10px; }
+
+  /* Productos: todas las tarjetas con la miniatura a la izquierda, también los
+     documentos (se ven enteros, sin recortar, dentro de la miniatura). */
+  body[data-vda-page="inicio"] .prod-documento > .prod-img {
+    float: left; width: 96px !important; height: 96px !important; aspect-ratio: 1 / 1;
+    margin: 2px 14px 8px 0; padding: 4px; object-fit: contain !important;
+  }
+  body[data-vda-page="inicio"] .prod-documento > .prod-cuerpo { clear: none; }
+  body[data-vda-page="inicio"] .prod :is(.prod-img, .prod-icono) { width: 96px; height: 96px; }
+  body[data-vda-page="inicio"] .prod h3 { font-size: 19px !important; }
+  body[data-vda-page="inicio"] .prod .prod-pie { clear: both; }
+
+  /* Regalo: la misma tarjeta compacta. */
+  body[data-vda-page="inicio"] #regalo .regalo-portada > img {
+    float: left; width: 104px; height: 104px; object-fit: cover; margin: 2px 14px 8px 0;
+  }
+  body[data-vda-page="inicio"] #regalo .regalo-portada > h3 { font-size: 19px !important; margin-top: 0; }
+  body[data-vda-page="inicio"] #regalo .regalo-portada > p:first-of-type { clear: both; padding-top: 6px; }
+
+  /* «¿Qué buscas hoy?»: los tres caminos en una fila, como en tableta. */
+  body[data-vda-page="inicio"] .indice-lista { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 8px; }
+  body[data-vda-page="inicio"] .ind { flex-direction: column !important; text-align: center !important; padding: 12px 6px 10px !important; gap: 6px; }
+  body[data-vda-page="inicio"] .ind-ico { flex: none !important; width: 40px !important; height: 40px !important; }
+  body[data-vda-page="inicio"] .ind-tit { font-size: 14px !important; line-height: 1.3 !important; }
+
+  /* Mi espacio: ya está en la barra; el bloque de abajo, más recogido. */
+  body[data-vda-page="inicio"] .rincon-caja { padding: 20px 18px; }
+  body[data-vda-page="inicio"] .rincon-caja .rincon-nota { display: none; }
 }
