@@ -31,7 +31,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://viajedelalma.app/#web","name":"Viaje del Alma","alternateName":["Viaje del Alma: Tarot y Ritual Diario","viajedelalma.app"],"url":"https://viajedelalma.app/","inLanguage":"es","publisher":{"@id":"https://viajedelalma.app/#marca"}},{"@type":"Organization","@id":"https://viajedelalma.app/#marca","name":"Viaje del Alma","url":"https://viajedelalma.app/","logo":"https://viajedelalma.app/logo.png","sameAs":["https://www.instagram.com/viajedelalma.app/","https://www.tiktok.com/@viajedelalma.app","https://www.pinterest.com/viajedelalmaapp/","https://www.facebook.com/profile.php?id=61593699406994","https://www.youtube.com/@viajedelalmaapp","https://play.google.com/store/apps/details?id=com.viajedelalma.app"]}]}
 </script>
-<link rel="stylesheet" href="/portada-novedades.css?v=20261127-1">
+<link rel="stylesheet" href="/portada-novedades.css?v=20261129-1">
 <style>
 :root{
 --noche:#080614;
@@ -942,6 +942,15 @@ a.play().then(function(){fundido(.45);b.setAttribute("aria-pressed","true");b.cl
 function apaga(){b.setAttribute("aria-pressed","false");b.classList.remove("sonando");b.textContent="♪ Música";if(a)fundido(0,function(){a.pause();});}
 b.addEventListener("click",function(){if(b.getAttribute("aria-pressed")==="true")apaga();else enciende();});
 })();
+</script>
+<script>
+/* WEB-MOVIL-2911 · Un artículo que está en Novedades no se repite más abajo en
+   «Rituales de la Rueda del Año». Cuando salga de Novedades, vuelve a verse aquí. */
+document.addEventListener('DOMContentLoaded', function () {
+  var nov = {};
+  document.querySelectorAll('#novedades a.nov-tarjeta:not([hidden])').forEach(function (a) { nov[a.getAttribute('href')] = 1; });
+  document.querySelectorAll('#rituales a.ritual-tarjeta').forEach(function (a) { if (nov[a.getAttribute('href')]) a.hidden = true; });
+});
 </script>
 <script defer src="/yule/config.js"></script>
 <script defer src="/rituales/yule/guia.js"></script>

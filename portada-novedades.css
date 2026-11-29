@@ -2,7 +2,7 @@
 body[data-vda-page="inicio"] #novedades { padding-top: 30px; }
 #novedades .novedades-lista { display: grid; gap: 22px; }
 #novedades .nov-tarjeta { padding: 0; color: inherit; text-decoration: none; }
-#novedades [hidden] { display: none !important; }
+#novedades [hidden], #rituales [hidden] { display: none !important; }
 #novedades .prod-img { float: none; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin: 0; }
 #novedades .nov-portada { object-fit: contain; background: #100b20; padding: 12px; }
 #novedades .prod-cuerpo { display: flex; flex-direction: column; padding: 22px; }
