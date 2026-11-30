@@ -345,10 +345,10 @@
   }
   body[data-vda-page] a:is(.cta, .boton, .boton-b.lleno, .btn-oro) { display: block; }
   body[data-vda-page="app"] .cta,
-  body[data-vda-page] :is(#b-entrar, .cta-sin, .cta-rs, .cta-compra, .cta-cal, #comprar, #enviar) {
+  body[data-vda-page] :is(#b-entrar, .cta-sin, .cta-rs, .cta-compra, .cta-cal, button#comprar, #enviar) {
     width: 100%; box-sizing: border-box;
   }
-  body[data-vda-page] :is(#b-entrar, .cta-sin, .cta-rs, .cta-compra, .cta-cal, #comprar, #enviar):not(:disabled),
+  body[data-vda-page] :is(#b-entrar, .cta-sin, .cta-rs, .cta-compra, .cta-cal, button#comprar, #enviar):not(:disabled),
   body[data-vda-page="app"] .cta:not(.col-sec) {
     background: linear-gradient(135deg, #E8CE8C, #C49A3C) !important; color: #1a1408 !important; border: 0 !important;
   }
@@ -389,4 +389,14 @@
   body[data-vda-page="legal"] :is(h1, h2, h3) { color: #C49A3C !important; }
   body[data-vda-page="legal"] a { font-size: max(18px, 1em); }
   body[data-vda-page="legal"] main, body[data-vda-page="legal"] .wrap { padding-left: 20px; padding-right: 20px; }
+}
+
+/* WEB-MOVIL-3011 (revisión de Aina, 30-nov) · /yule/: en el móvil, el aviso de
+   Premium (texto aprobado el 30-nov) va en un recuadro antes de la casilla y del
+   botón de pago. En ordenador sigue donde estaba. */
+@media screen and (max-width: 1023px) {
+  body[data-vda-page] #precio:has(> #premium) { display: flex; flex-direction: column; }
+  body[data-vda-page] #precio > #premium { order: 1; margin: 16px 0 !important; padding: 14px 16px; border: 1px solid rgba(196,154,60,.35); border-radius: 8px; }
+  body[data-vda-page] #precio:has(> #premium) > :is(#condiciones, #comprar, #aviso, noscript) { order: 2; }
+  body[data-vda-page] #precio:has(> #premium) > #comprar { align-self: stretch; }
 }
