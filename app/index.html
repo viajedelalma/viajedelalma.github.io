@@ -124,6 +124,10 @@ footer a{color:var(--tenue)}
 <h1>No hace falta ser bruja.<br>Hacen falta tres minutos.</h1>
 <p class="sub">Tu práctica espiritual diaria, en español.</p>
 
+<!-- WEB-MOVIL-3011 (Aina, 30-nov): el botón va antes del vídeo para que se vea en la primera pantalla. -->
+<a class="cta" id="cta1" href="https://play.google.com/store/apps/details?id=com.viajedelalma.app&amp;referrer=utm%5Fsource%3Dweb%26utm%5Fmedium%3Dapp%26utm%5Fcampaign%3Dsin%5Fcampana" rel="noopener">Descárgala gratis en Google Play</a>
+<p class="nota">Ritual diario siempre gratis · Premium con 7 días de prueba</p>
+
 <div class="vbox">
 <video class="video" id="vid" src="anuncio.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Vídeo: lo que hay dentro de la app"></video>
 <button type="button" class="sonido" id="sonido" aria-pressed="false">🔊 Activar sonido</button>
@@ -144,8 +148,6 @@ footer a{color:var(--tenue)}
 /* Quien llega desde las piezas de la colectiva la ve arriba, antes del vídeo. */
 if(new URLSearchParams(location.search).get("utm_campaign")==="samhain_colectiva_2026"){var v=document.querySelector(".vbox");if(v)v.parentNode.insertBefore(bc,v);}}}catch(e){}})();</script>
 
-<a class="cta" id="cta1" href="https://play.google.com/store/apps/details?id=com.viajedelalma.app&amp;referrer=utm%5Fsource%3Dweb%26utm%5Fmedium%3Dapp%26utm%5Fcampaign%3Dsin%5Fcampana" rel="noopener">Descárgala gratis en Google Play</a>
-<p class="nota">Ritual diario siempre gratis · Premium con 7 días de prueba</p>
 
 <section class="iphone" id="bloqueIphone" aria-labelledby="tituloIphone">
 <h2 id="tituloIphone">¿Tienes iPhone?</h2>
