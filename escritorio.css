@@ -356,3 +356,15 @@
 @media screen and (min-width: 1024px) {
   body[data-vda-page] > .vda-desktop-nav[hidden] > a { margin: 0; }
 }
+
+/* 30-nov-2026 · Revisión UX de la PR 79: en ordenador, las casillas de los pedidos
+   (desistimiento, condiciones del regalo y de Yule) también se encogían a un puntito
+   dentro de filas flex. Mismo arreglo que en movil.css: 22 px y el oro de la marca. */
+@media screen and (min-width: 1024px) {
+  body[data-vda-page] :is(input[type="checkbox"], input[type="radio"]) {
+    flex: 0 0 auto !important;
+    width: 22px !important; height: 22px !important; min-width: 22px !important;
+    margin: 3px 0 0 !important;
+    accent-color: #C49A3C;
+  }
+}

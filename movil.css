@@ -333,7 +333,9 @@
   /* Letra menos fina: el cuerpo a 400 (había textos a 300 que, en Cormorant,
      cuestan de leer); precios y notas, mínimo 18 px. No se baja ningún tamaño. */
   body[data-vda-page] :is(p, li, dd, .sub, .entradilla, .prod-frase, .sec-desc, .lema) { font-weight: 400; }
-  body[data-vda-page] :is(.prod-precio, .precio small, .nota, .nota-precio) { font-size: max(18px, 1em) !important; }
+  body[data-vda-page] :is(.prod-precio, .precio small, .nota-precio) { font-size: max(18px, 1em) !important; }
+  /* Las notas, a 18 px como lo de dentro (con 1em salían a 20 y lo de dentro a 18). */
+  body[data-vda-page] .nota { font-size: 18px !important; }
 
   /* Un solo estilo de botón principal: el dorado de la portada, ancho completo
      en las acciones de compra y descarga, alto mínimo 56 px. */
@@ -345,10 +347,10 @@
   }
   body[data-vda-page] a:is(.cta, .boton, .boton-b.lleno, .btn-oro) { display: block; }
   body[data-vda-page="app"] .cta,
-  body[data-vda-page] :is(#b-entrar, .cta-sin, .cta-rs, .cta-compra, .cta-cal, button#comprar, #enviar) {
+  body[data-vda-page] :is(#b-entrar, :is(.boton, .boton-b):is(.cta-sin, .cta-rs, .cta-compra, .cta-cal), button#comprar, #enviar) {
     width: 100%; box-sizing: border-box;
   }
-  body[data-vda-page] :is(#b-entrar, .cta-sin, .cta-rs, .cta-compra, .cta-cal, button#comprar, #enviar):not(:disabled),
+  body[data-vda-page] :is(#b-entrar, :is(.boton, .boton-b):is(.cta-sin, .cta-rs, .cta-compra, .cta-cal), button#comprar, #enviar):not(:disabled),
   body[data-vda-page="app"] .cta:not(.col-sec) {
     background: linear-gradient(135deg, #E8CE8C, #C49A3C) !important; color: #1a1408 !important; border: 0 !important;
   }
@@ -370,19 +372,24 @@
   body[data-vda-page] .ver-clave {
     display: block; margin: 6px 0 0 auto; min-height: 48px; padding: 0 4px;
     background: none; border: 0; color: #E8CE8C; text-decoration: underline;
-    font: 400 18px/1.2 "Cormorant Garamond", Georgia, serif; cursor: pointer;
+    font: 400 18px/1.2 "Cormorant Garamond", Georgia, serif !important; cursor: pointer;
   }
   body[data-vda-page="mi-espacio"] #entrar > .vda-antetitulo { display: none; }
 
-  /* Regalo: la vista de la tarjeta, justo después de la dedicatoria y antes del
-     correo y del pago; la dedicatoria crece al escribir. */
-  body[data-vda-page="regalo"] .vda-regalo-editor { display: flex; flex-direction: column; }
-  body[data-vda-page="regalo"] .vda-regalo-editor > #f { display: contents; }
-  body[data-vda-page="regalo"] .vda-regalo-editor > h2 { order: 0; }
-  body[data-vda-page="regalo"] .vda-regalo-editor > #f > :nth-child(-n+6) { order: 1; }
-  body[data-vda-page="regalo"] .vda-regalo-editor > #vista { order: 2; margin: 18px 0 8px; width: 100%; }
-  body[data-vda-page="regalo"] .vda-regalo-editor > #f > :nth-child(n+7) { order: 3; }
-  body[data-vda-page="regalo"] .vda-regalo-editor > #f > label { margin-top: 16px; }
+  /* Regalo: en el móvil (menos de 680 px), la vista de la tarjeta va justo después
+     de la dedicatoria y antes del correo y del pago, todo en un mismo recuadro.
+     Desde 680 px se queda la rejilla de dos columnas de coleccion.css (revisión
+     UX del 30-nov: en tableta se descolocaba). La dedicatoria crece al escribir. */
+  @media (max-width: 679px) {
+    body[data-vda-page="regalo"] .vda-regalo-editor { display: flex; flex-direction: column; }
+    body[data-vda-page="regalo"] .vda-regalo-editor > #f { display: contents; }
+    body[data-vda-page="regalo"] .vda-regalo-editor > h2 { order: 0; }
+    body[data-vda-page="regalo"] .vda-regalo-editor > #f > :nth-child(-n+6) { order: 1; }
+    body[data-vda-page="regalo"] .vda-regalo-editor > #vista { order: 2; margin: 18px 0 8px; width: 100%; }
+    body[data-vda-page="regalo"] .vda-regalo-editor > #f > :nth-child(n+7) { order: 3; }
+    body[data-vda-page="regalo"] .vda-regalo-editor > #f > label { margin-top: 16px; }
+    body[data-vda-page="regalo"] .vda-regalo-editor { padding: 18px 16px 20px; border: 1px solid var(--linea); border-radius: 14px; background: #1a132d; }
+  }
   body[data-vda-page="regalo"] #dedicatoria { min-height: 144px; field-sizing: content; max-height: 360px; }
 
   /* Privacidad y textos legales: el oro de la marca en títulos y enlaces legibles. */
@@ -399,4 +406,11 @@
   body[data-vda-page] #precio > #premium { order: 1; margin: 16px 0 !important; padding: 14px 16px; border: 1px solid rgba(196,154,60,.35); border-radius: 8px; }
   body[data-vda-page] #precio:has(> #premium) > :is(#condiciones, #comprar, #aviso, noscript) { order: 2; }
   body[data-vda-page] #precio:has(> #premium) > #comprar { align-self: stretch; }
+}
+
+/* Revisión UX de la PR 79 (30-nov) · /app/ a 360 px o menos: la barra solo enseña
+   la luna, así que aquí vuelve el nombre «Viaje del Alma» encima del título (sin icono). */
+@media screen and (max-width: 360px) {
+  body[data-vda-page="app"] > .wrap > header { display: flex; margin: 16px 0 4px; }
+  body[data-vda-page="app"] > .wrap > header > img { display: none; }
 }
