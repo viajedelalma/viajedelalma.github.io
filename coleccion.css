@@ -281,3 +281,7 @@ body[data-vda-page] a[data-goatcounter-click*="-redes-"] { display: inline-block
   body[data-vda-page="calendario"] table.lunas td { white-space: normal; }
   body[data-vda-page="calendario"] table.lunas :is(th, td) { padding-inline: 4px; }
 }
+
+/* WEB-MOVIL-3011 · Precio y entrega bajo el botón de pedido de la entrada (sinastría, revolución). */
+body[data-vda-page] .entrada-precio { margin: 12px 0 0; font-size: .95em; line-height: 1.5; color: var(--tenue, #bfb3d9); }
+body[data-vda-page] .entrada-precio a { color: var(--oro-claro, #E8CE8C); }

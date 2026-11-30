@@ -324,6 +324,8 @@ h2{font-family:var(--titulo);font-weight:400;letter-spacing:.05em;color:var(--or
   <a class="marca-mini" href="/"><img src="/logo.png" width="30" height="30" alt="">Viaje del Alma</a>
   <h1>El cielo del<br><em>día que naciste</em></h1>
 <p class="entradilla solo-gratis">Tu Sol, tu Luna y tu Ascendente, calculados con efemérides reales. Gratis, sin registro y sin que nadie se quede tu fecha de nacimiento.</p>
+<!-- WEB-MOVIL-3011 (Aina, 30-nov): acceso directo al informe de pago, sin quitar el cálculo gratis. -->
+<p class="ir-informe solo-gratis" style="margin:4px 0 18px">¿Buscas el informe completo en PDF? <a href="#informe" data-goatcounter-click="carta-ir-informe">Ver el informe · <span data-precio="carta">14,99 €</span></a></p>
 <p class="entradilla solo-venta">Tu carta natal completa, escrita para ti: unas 25 páginas en PDF con tus planetas, tus doce casas, tus aspectos y el año que viene, calculadas con efemérides reales para el día, la hora y el lugar en que naciste. No predice: explica.</p>
 
   <form class="panel solo-gratis" id="formulario">
@@ -350,7 +352,7 @@ h2{font-family:var(--titulo);font-weight:400;letter-spacing:.05em;color:var(--or
   </form>
 
   <!-- Ficha del informe. Conserva la clase .compra-arriba: la barra de compra la vigila en el modo venta. -->
-  <div class="compra-arriba tarjeta-informe">
+  <div class="compra-arriba tarjeta-informe" id="informe">
     <img class="ti-img" src="informe.jpg" width="1004" height="936" alt="Tres páginas del informe de carta natal: la rueda, un capítulo de texto y las tablas de datos">
     <p class="ti-eti">Informe completo</p>
     <h2 class="ti-nombre">Tu carta natal completa</h2>

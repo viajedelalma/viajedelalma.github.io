@@ -131,9 +131,10 @@ input:focus{outline:none;border-color:var(--oro)}
       <input id="correo" type="email" autocomplete="email" inputmode="email" required>
       <label for="clave">Tu contraseña</label>
       <input id="clave" type="password" autocomplete="current-password" required>
+      <button type="button" class="ver-clave" id="ver-clave" aria-controls="clave" aria-pressed="false" style="display:block;margin:6px 0 0 auto;padding:6px 2px;background:none;border:0;color:var(--oro-claro,#E8CE8C);text-decoration:underline;cursor:pointer;font:inherit">Mostrar contraseña</button>
       <div class="centro"><button class="boton" id="b-entrar" type="submit">Entrar</button></div>
       <p class="error" id="error-entrar" role="alert" hidden></p>
-      <p class="nota centro" style="margin-top:16px">¿No recuerdas tu contraseña? Responde a cualquiera de nuestros correos y te ayudamos.</p>
+      <p class="nota centro" style="margin-top:16px">¿Olvidaste tu contraseña? <a href="/web/?ruta=%2Frecuperar">Recupera el acceso</a> con un código que te llega al correo.</p>
     </form>
   </section>
 
@@ -573,5 +574,7 @@ else {
   cargaHoy();
 }
 </script>
+<script>/* WEB-MOVIL-3011: mostrar u ocultar la contraseña. */
+(function(){var b=document.getElementById("ver-clave"),c=document.getElementById("clave");if(!b||!c)return;b.addEventListener("click",function(){var ver=c.type==="password";c.type=ver?"text":"password";b.textContent=ver?"Ocultar contraseña":"Mostrar contraseña";b.setAttribute("aria-pressed",ver?"true":"false");});})();</script>
 </body>
 </html>
