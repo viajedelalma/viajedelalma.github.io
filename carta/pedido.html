@@ -94,6 +94,8 @@ h2.datos{font-family:var(--display);font-weight:400;font-size:1.55rem;margin:0 0
   color:var(--oro-claro);font-family:var(--cuerpo);font-weight:500;font-size:.92rem;letter-spacing:0;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .expres-enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
+/* (1-dic, revisión de clienta) El enlace «términos» de la casilla legal salía en azul (contraste 2,1:1). */
+.casilla label a{color:var(--oro-claro,#e6cf7a);text-decoration:underline;text-underline-offset:3px}
 /* (1-dic, WEB-MOVIL-3011 n.º 7) Móvil: «Qué incluye mi informe» plegado y tarjetas de
    informe más bajas (título y precio en una línea; la explicación debajo, a todo el ancho). */
 @media (max-width:1023px){
@@ -290,8 +292,6 @@ h2.datos{font-family:var(--display);font-weight:400;font-size:1.55rem;margin:0 0
       en una <b>ventana de incógnito</b> (Ctrl + Mayús + N en el ordenador; en el móvil, «pestaña de incógnito»).
       Tus datos ya están guardados: no hace falta volver a escribirlos.
     </div>
-    <div class="error" id="error"></div>
-
     <div class="resumen" id="resumen" hidden></div>
 
     <!-- Art. 103.m TRLGDCU (hallazgo 3, 26-sep): consentimiento expreso y renuncia
@@ -304,6 +304,10 @@ h2.datos{font-family:var(--display);font-weight:400;font-size:1.55rem;margin:0 0
       de 14 días (<a href="/terminos.html#informes" target="_blank" rel="noopener">términos</a>).
       </label>
     </div>
+
+    <!-- (1-dic, revisión de clienta) El aviso, justo encima del botón: al centrarlo en la
+         pantalla, el botón sigue a la vista y, si falta la casilla, la que se ve es la buena. -->
+    <div class="error" id="error"></div>
 
     <button id="enviar" type="submit">Continuar al pago · 14,99 €</button>
     <p class="nota" style="text-align:center">
@@ -841,8 +845,8 @@ function activaExpres() {
   // Las dos casillas, con su texto legal de siempre y sin marcar (LSSI 21.2 y art. 103.m).
   mueve($('sin-ofertas').closest('.casilla'), caja);
   mueve($('rescate-pago'), caja);
-  mueve($('error'), caja);
   mueve($('desistimiento').closest('.casilla'), caja);
+  mueve($('error'), caja);
   const notas = [];
   for (let n = $('enviar').nextElementSibling; n && n.matches('p.nota'); n = n.nextElementSibling) notas.push(n);
   mueve($('enviar'), caja);
@@ -862,7 +866,10 @@ function desactivaExpres(porClic) {
   document.body.classList.remove('modo-expres');
   if (porClic) {
     mideUna('pedido-expres-cambiar');
-    document.querySelector('h2.datos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const h2 = document.querySelector('h2.datos'), el = $('eleccion');
+    // En el móvil la elección va antes de «Tus datos de nacimiento» (orden del 1-dic).
+    const destino = (!el.hidden && (el.compareDocumentPosition(h2) & Node.DOCUMENT_POSITION_FOLLOWING)) ? el : h2;
+    destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -941,6 +948,9 @@ function desactivaExpres(porClic) {
     // entera, y solo si lo que se pide lleva la carta (carta o pack): es una carta natal.
     if (producto() === 'carta' || producto() === 'pack') {
       $('aviso-muestra').hidden = false;
+      // (1-dic) En el móvil la muestra va plegada: que el título lo diga.
+      const tit = document.querySelector('details.incluye summary');
+      if (tit) tit.textContent = 'Qué incluye mi informe (y un ejemplo entero)';
       $('aviso-muestra').querySelector('a').addEventListener('click', () => mide('pedido-a-muestra'));
     }
     return;
