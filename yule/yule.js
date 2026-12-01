@@ -69,7 +69,16 @@
     barra.setAttribute('aria-hidden', visible ? 'false' : 'true');
     barraCta.tabIndex = visible ? 0 : -1;
   }
-  barraCta.addEventListener('click', function () { cuenta('yule-barra'); });
+  barraCta.addEventListener('click', function (e) {
+    cuenta('yule-barra');
+    // 1-dic-2026: en pantallas bajas el ancla #precio dejaba el botón de compra debajo de la barra
+    // y un segundo toque no hacía nada. Se centra el botón (la casilla queda justo encima).
+    e.preventDefault();
+    const suave = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    boton.scrollIntoView({ block: 'center', behavior: suave ? 'smooth' : 'auto' });
+    const destino = !condiciones.hidden ? casilla : boton;
+    try { destino.focus({ preventScroll: true }); } catch (_) { /* sin foco, el desplazamiento basta */ }
+  });
   if ('IntersectionObserver' in window) {
     const observador = new IntersectionObserver(function (entradas) {
       if (entradas.some(function (e) { return e.isIntersecting; })) {
