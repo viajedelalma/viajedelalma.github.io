@@ -317,7 +317,7 @@ header.portada .sub{color:var(--niebla);font-size:1.02rem;line-height:1.6;max-wi
 /* 1-dic-2026 · Guirnalda de Yule (Gemma, «Sí» 07:52): la misma de la app; lleva a la guía y se quita sola al cerrar su venta. */
 .guirnalda-yule{display:block;width:100%;max-width:300px;margin:0 auto 14px;border:0;border-radius:6px}
 /* En el móvil la guirnalda enmarca el logo (queda bajo el sol), para no bajar el botón principal. */
-@media (max-width:1023px){.guirnalda-yule:not([hidden])~.logo-portada{position:relative;margin-top:-74px}}
+@media (max-width:1023px){.guirnalda-yule:not([hidden])~.logo-portada{position:relative;margin-top:-74px;pointer-events:none}}
 @media (max-width:1023px) and (max-height:600px){.guirnalda-yule{max-width:250px;margin-bottom:4px}.guirnalda-yule:not([hidden])~.logo-portada{margin-top:-70px}}
 .guirnalda-yule[hidden]{display:none}
 .guirnalda-yule:hover{border-bottom:0}
