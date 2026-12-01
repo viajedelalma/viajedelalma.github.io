@@ -1,0 +1,36 @@
+# Prueba de compra: en cada PR a main, recorre las páginas de compra a 360, 390, 768 y 1280 px
+# (casillas de al menos 20 px, botón de comprar visible y sin tapar, sin desbordes, portada sin saltos).
+# Nunca paga. Si sale en rojo, no se pide fusionar. Gratis en un repositorio público.
+# Aprobada por Gemma el mar 1-dic-2026 (07:52) como parte del cambio de Ada (Oficina).
+name: Prueba de compra
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar Playwright y Chromium
+        run: |
+          pip install playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: Prueba de compra
+        run: python .github/scripts/prueba_compra.py . salida
+      - name: Guardar capturas y medidas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-compra
+          path: salida
+          retention-days: 14
