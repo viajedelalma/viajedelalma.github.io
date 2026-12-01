@@ -314,6 +314,12 @@ header.portada{padding:66px 26px 6px;text-align:center}
 header.portada h1{font-size:clamp(1.85rem,8.2vw,3.2rem)}
 header.portada .claim{font-size:1.28rem;font-style:italic;color:var(--tenue);margin-top:10px}
 header.portada .sub{color:var(--niebla);font-size:1.02rem;line-height:1.6;max-width:30em;margin:14px auto 0}
+/* 1-dic-2026 · Guirnalda de Yule (Gemma, «Sí» 07:52): la misma de la app; lleva a la guía y se quita sola al cerrar su venta. */
+.guirnalda-yule{display:block;width:100%;max-width:560px;margin:0 auto 14px;border:0;border-radius:6px}
+.guirnalda-yule[hidden]{display:none}
+.guirnalda-yule:hover{border-bottom:0}
+.guirnalda-yule:focus-visible{outline:3px solid #3C9AC4;outline-offset:4px}
+.guirnalda-yule img{display:block;width:100%;height:auto}
 .botones{display:flex;flex-direction:column;gap:12px;margin:24px auto 0;max-width:360px}
 .btn{display:block;text-align:center;font-family:var(--display);font-size:.8rem;letter-spacing:.14em;line-height:1.35;text-transform:uppercase;font-weight:600;padding:15px 18px;border-radius:2px;text-decoration:none;border-bottom:0;transition:box-shadow .25s ease,background .25s ease,transform .15s ease}
 .btn-oro{background:linear-gradient(180deg,var(--oro-claro),var(--oro));color:#0A0716;box-shadow:0 0 24px rgba(196,154,60,.28)}
@@ -386,6 +392,7 @@ footer p.redes a:hover{border-color:var(--oro)}
   body[data-vda-page="inicio"] .musica{left:auto;right:20px}
   body[data-vda-page="inicio"] header.portada.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:64px;align-items:center;text-align:left;padding-top:64px;padding-bottom:40px}
   body[data-vda-page="inicio"] .logo-portada{width:280px;height:280px;margin:0 auto}
+  body[data-vda-page="inicio"] .guirnalda-yule{grid-column:1/-1;max-width:520px;margin:-24px auto 10px}
   body[data-vda-page="inicio"] header.portada .sub{margin-left:0;max-width:40em;font-size:21px}
   body[data-vda-page="inicio"] header.portada .claim{font-size:26px}
   body[data-vda-page="inicio"] .botones{flex-direction:row;flex-wrap:wrap;max-width:none;margin:28px 0 0}
@@ -524,6 +531,14 @@ footer p.redes .red-social-icono{display:block;width:24px;height:24px;flex:0 0 2
 <a class="mi-espacio-top" href="/mi-espacio/" data-goatcounter-click="portada-arriba-mi-espacio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg>Mi espacio</a>
 
 <header class="portada wrap">
+<a class="guirnalda-yule" id="guirnaldaYule" hidden href="/yule/" data-goatcounter-click="portada-guirnalda-yule" aria-label="Guía de Yule: Siete luces y una mañana"><img src="/temporada/yule-2026-630.webp" srcset="/temporada/yule-2026-630.webp 630w, /temporada/yule-2026.webp 1260w" sizes="(min-width: 600px) 560px, 100vw" width="1260" height="420" alt="" decoding="async"></a>
+<script>
+/* Se decide aquí, antes de pintar, para que la portada no salte. Misma fecha de cierre que /yule/config.js (FIN_VENTA). */
+(function () {
+  var g = document.getElementById('guirnaldaYule');
+  try { g.hidden = !(Date.now() < Date.parse('2027-01-07T00:00:00+01:00')); } catch (e) { g.hidden = true; }
+})();
+</script>
 <img class="logo-portada" src="/logo-grande.webp" width="640" height="640" alt="Logotipo de Viaje del Alma: una luna dorada en un cielo morado" fetchpriority="high">
 <div class="portada-texto">
 <h1>Viaje del Alma</h1>
