@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Productos de la web para Google Merchant Center (fichas gratuitas de Shopping).
+  Cuenta de Merchant Center: Viaje del Alma, 5928099684 (alta del 8-dic-2026).
+  Google lee este archivo cada 24 horas. Si cambia un precio o se añade o retira un
+  producto en la web, se cambia también aquí, en la misma PR: el precio de cada
+  producto tiene que ser igual que el de su página y el de su enlace de Stripe.
+  Las imágenes van sin texto de precio ni de promoción (norma de Google): img/tienda/.
+  La guía de Yule caduca sola el 7-ene-2027 (expiration_date), cuando se cierra la venta.
+  El calendario ilustrado no entra: es gratis.
+-->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>Viaje del Alma</title>
+<link>https://viajedelalma.app/</link>
+<description>Informes de astrología, guías y calendarios en PDF de Viaje del Alma</description>
+
+<item>
+<g:id>VDA-CARTA</g:id>
+<g:title>Carta natal completa personalizada en PDF</g:title>
+<g:description>Tu carta natal calculada con efemérides reales y escrita para ti: unas 25 páginas en PDF, en tu correo en menos de 24 horas. Pago único, sin suscripción.</g:description>
+<g:link>https://viajedelalma.app/carta/</g:link>
+<g:image_link>https://viajedelalma.app/img/tienda/carta-natal.jpg</g:image_link>
+<g:availability>in_stock</g:availability>
+<g:price>14.99 EUR</g:price>
+<g:brand>Viaje del Alma</g:brand>
+<g:identifier_exists>no</g:identifier_exists>
+<g:condition>new</g:condition>
+<g:product_type>Astrología &gt; Informes personalizados</g:product_type>
+</item>
+
+<item>
+<g:id>VDA-REVOLUCION</g:id>
+<g:title>Informe de revolución solar personalizado en PDF</g:title>
+<g:description>Tu año, de cumpleaños a cumpleaños, con fechas: la revolución solar calculada con efemérides reales y escrita para ti. Unas treinta y cinco páginas en PDF, en tu correo en menos de 24 horas. Pago único, sin suscripción.</g:description>
+<g:link>https://viajedelalma.app/revolucion/</g:link>
+<g:image_link>https://viajedelalma.app/img/tienda/revolucion-solar.jpg</g:image_link>
+<g:availability>in_stock</g:availability>
+<g:price>24.99 EUR</g:price>
+<g:brand>Viaje del Alma</g:brand>
+<g:identifier_exists>no</g:identifier_exists>
+<g:condition>new</g:condition>
+<g:product_type>Astrología &gt; Informes personalizados</g:product_type>
+</item>
+
+<item>
+<g:id>VDA-SINASTRIA</g:id>
+<g:title>Sinastría personalizada en PDF: compatibilidad de dos cartas natales</g:title>
+<g:description>Dos cartas natales leídas juntas: compatibilidad global y por áreas, lo que os une, dónde rozáis y los momentos importantes de vuestro próximo año. Para pareja, amistad o familia. Unas 22 páginas en PDF, en el correo en menos de 24 horas. Pago único, sin suscripción.</g:description>
+<g:link>https://viajedelalma.app/sinastria/</g:link>
+<g:image_link>https://viajedelalma.app/img/tienda/sinastria.jpg</g:image_link>
+<g:availability>in_stock</g:availability>
+<g:price>19.99 EUR</g:price>
+<g:brand>Viaje del Alma</g:brand>
+<g:identifier_exists>no</g:identifier_exists>
+<g:condition>new</g:condition>
+<g:product_type>Astrología &gt; Informes personalizados</g:product_type>
+</item>
+
+<item>
+<g:id>VDA-REGALO</g:id>
+<g:title>Carta natal de regalo con calendario lunar 2027 (tarjeta con código)</g:title>
+<g:description>Tarjeta regalo con código: la carta natal completa en PDF (unas veinticinco páginas) y el calendario lunar 2027, para quien la recibe. El código se canjea durante un año desde la compra.</g:description>
+<g:link>https://viajedelalma.app/regalo/</g:link>
+<g:image_link>https://viajedelalma.app/img/tienda/regalo.jpg</g:image_link>
+<g:availability>in_stock</g:availability>
+<g:price>19.99 EUR</g:price>
+<g:brand>Viaje del Alma</g:brand>
+<g:identifier_exists>no</g:identifier_exists>
+<g:condition>new</g:condition>
+<g:product_type>Astrología &gt; Regalos</g:product_type>
+<g:return_policy_label>regalo</g:return_policy_label>
+</item>
+
+<item>
+<g:id>VDA-CAL-2027</g:id>
+<g:title>Calendario lunar 2027 en PDF</g:title>
+<g:description>Calendario lunar 2027 en español, en PDF: las 49 fases de la Luna con su día, su hora y su signo, las ocho fiestas de la rueda del año, los cinco eclipses y doce tradiciones documentadas y un calendario ilustrado de regalo. Edición para el hemisferio norte y para el hemisferio sur.</g:description>
+<g:link>https://viajedelalma.app/calendario-2027/</g:link>
+<g:image_link>https://viajedelalma.app/img/tienda/calendario-2027.jpg</g:image_link>
+<g:availability>in_stock</g:availability>
+<g:price>2.99 EUR</g:price>
+<g:brand>Viaje del Alma</g:brand>
+<g:identifier_exists>no</g:identifier_exists>
+<g:condition>new</g:condition>
+<g:product_type>Descargables &gt; Calendarios</g:product_type>
+</item>
+
+<item>
+<g:id>VDA-YULE</g:id>
+<g:title>Guía de Yule «Siete luces y una mañana» en PDF</g:title>
+<g:description>Guía de Yule en PDF de 69 páginas, en versiones Noche y Papel: historia, ocho manualidades, tres recetas, siete noches de diario, ritual, meditación y oráculo ilustrado.</g:description>
+<g:link>https://viajedelalma.app/yule/</g:link>
+<g:image_link>https://viajedelalma.app/img/tienda/yule.jpg</g:image_link>
+<g:availability>in_stock</g:availability>
+<g:price>6.99 EUR</g:price>
+<g:brand>Viaje del Alma</g:brand>
+<g:identifier_exists>no</g:identifier_exists>
+<g:condition>new</g:condition>
+<g:product_type>Descargables &gt; Guías</g:product_type>
+<g:expiration_date>2027-01-07T00:00:00+01:00</g:expiration_date>
+</item>
+
+</channel>
+</rss>
