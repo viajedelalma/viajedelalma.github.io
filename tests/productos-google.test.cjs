@@ -40,7 +40,7 @@ for (const item of items) {
     assert.equal(item.brand, 'Viaje del Alma');
     const imagenes = [].concat(d.image);
     assert.equal(imagenes[0], item.image, 'la primera imagen de la página es la de la tienda');
-    assert.ok(fs.existsSync(path.join(raiz, item.image.replace('https://viajedelalma.app/', ''))), 'la imagen existe');
+    assert.ok(fs.existsSync(path.join(raiz, item.image.replace('https://viajedelalma.app/', '').split('?')[0])), 'la imagen existe');
     assert.ok(d.offers.shippingDetails && d.offers.hasMerchantReturnPolicy, 'la página dice envío y devoluciones');
     assert.equal(d.offers.shippingDetails.shippingRate.value, '0');
   });
