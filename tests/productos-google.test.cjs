@@ -60,3 +60,31 @@ test('solo la carta de regalo se puede devolver (14 días sin canjear), como dic
   }
   assert.match(feed, /<g:id>VDA-REGALO<\/g:id>[\s\S]*?<g:return_policy_label>regalo<\/g:return_policy_label>/);
 });
+
+test('toda página con datos Product (también las gratis) dice envío y devoluciones', () => {
+  // Search Console no deja validar los avisos de «Fichas de comerciantes» si una sola página
+  // con Product no los tiene (9-dic-2026: lo bloqueó calendario-ilustrado/, que es gratis).
+  const paginas = [];
+  const recorre = dir => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith('.') || e.name === 'node_modules') continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) recorre(p);
+      else if (e.name.endsWith('.html')) paginas.push(p);
+    }
+  };
+  recorre(raiz);
+  let conProduct = 0;
+  for (const p of paginas) {
+    const html = fs.readFileSync(p, 'utf8');
+    for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)) {
+      const d = JSON.parse(m[1]);
+      if (d['@type'] !== 'Product') continue;
+      conProduct++;
+      const rel = path.relative(raiz, p);
+      assert.ok(d.offers && d.offers.shippingDetails, `${rel}: falta shippingDetails`);
+      assert.ok(d.offers.hasMerchantReturnPolicy, `${rel}: falta hasMerchantReturnPolicy`);
+    }
+  }
+  assert.ok(conProduct >= 7, `solo ${conProduct} páginas con Product`);
+});
