@@ -94,6 +94,24 @@ h2.datos{font-family:var(--display);font-weight:400;font-size:1.55rem;margin:0 0
   color:var(--oro-claro);font-family:var(--cuerpo);font-weight:500;font-size:.92rem;letter-spacing:0;
   text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .expres-enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
+/* (1-dic, revisión de clienta) El enlace «términos» de la casilla legal salía en azul (contraste 2,1:1). */
+.casilla label a{color:var(--oro-claro,#e6cf7a);text-decoration:underline;text-underline-offset:3px}
+/* (1-dic, WEB-MOVIL-3011 n.º 7) Móvil: «Qué incluye mi informe» plegado y tarjetas de
+   informe más bajas (título y precio en una línea; la explicación debajo, a todo el ancho). */
+@media (max-width:1023px){
+  details.incluye{margin:-10px 0 24px;padding-top:12px}
+  details.incluye summary{padding:10px 0;line-height:1.4}
+  details.incluye .te-llega{margin:10px 0 0}
+  details.incluye .aviso-frio{margin:16px 0 4px}
+  #f h2.datos{margin-top:26px}
+  .modo-expres details.incluye{display:none}  /* en el pago exprés, lo que incluye ya va bajo el botón */
+  .producto{display:grid;grid-template-columns:auto 1fr auto;column-gap:12px;row-gap:2px;align-items:start}
+  .producto > span:not(.precio){display:contents}
+  .producto > input{grid-column:1;grid-row:1}
+  .producto > span > b{grid-column:2;grid-row:1}
+  .producto > .precio{grid-column:3;grid-row:1}
+  .producto > span > small{grid-column:2/4;grid-row:2;margin-top:0}
+}
 @media (max-width:420px){
   .producto-cab{grid-template-columns:1fr 104px;gap:10px 14px}
   .te-llega{font-size:.9rem}
@@ -274,8 +292,6 @@ h2.datos{font-family:var(--display);font-weight:400;font-size:1.55rem;margin:0 0
       en una <b>ventana de incógnito</b> (Ctrl + Mayús + N en el ordenador; en el móvil, «pestaña de incógnito»).
       Tus datos ya están guardados: no hace falta volver a escribirlos.
     </div>
-    <div class="error" id="error"></div>
-
     <div class="resumen" id="resumen" hidden></div>
 
     <!-- Art. 103.m TRLGDCU (hallazgo 3, 26-sep): consentimiento expreso y renuncia
@@ -288,6 +304,10 @@ h2.datos{font-family:var(--display);font-weight:400;font-size:1.55rem;margin:0 0
       de 14 días (<a href="/terminos.html#informes" target="_blank" rel="noopener">términos</a>).
       </label>
     </div>
+
+    <!-- (1-dic, revisión de clienta) El aviso, justo encima del botón: al centrarlo en la
+         pantalla, el botón sigue a la vista y, si falta la casilla, la que se ve es la buena. -->
+    <div class="error" id="error"></div>
 
     <button id="enviar" type="submit">Continuar al pago · 14,99 €</button>
     <p class="nota" style="text-align:center">
@@ -652,8 +672,10 @@ function muestraError(t) {
   if (document.body.classList.contains('modo-expres') &&
       !/^(Falta tu nombre|Ese correo|Para continuar, marca|No se han podido guardar)/.test(t)) {
     desactivaExpres();
-    $('error').scrollIntoView({ block: 'center' });
   }
+  // (1-dic) El aviso siempre a la vista, como en sinastría: en el móvil, «No se han
+  // podido guardar…» quedaba por encima de la pantalla y parecía que no pasaba nada.
+  $('error').scrollIntoView({ block: 'center' });
 }
 // En cuanto se corrige algo, el aviso viejo sobra.
 $('f').addEventListener('change', () => { $('error').style.display = 'none'; });
@@ -823,8 +845,8 @@ function activaExpres() {
   // Las dos casillas, con su texto legal de siempre y sin marcar (LSSI 21.2 y art. 103.m).
   mueve($('sin-ofertas').closest('.casilla'), caja);
   mueve($('rescate-pago'), caja);
-  mueve($('error'), caja);
   mueve($('desistimiento').closest('.casilla'), caja);
+  mueve($('error'), caja);
   const notas = [];
   for (let n = $('enviar').nextElementSibling; n && n.matches('p.nota'); n = n.nextElementSibling) notas.push(n);
   mueve($('enviar'), caja);
@@ -844,7 +866,10 @@ function desactivaExpres(porClic) {
   document.body.classList.remove('modo-expres');
   if (porClic) {
     mideUna('pedido-expres-cambiar');
-    document.querySelector('h2.datos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const h2 = document.querySelector('h2.datos'), el = $('eleccion');
+    // En el móvil la elección va antes de «Tus datos de nacimiento» (orden del 1-dic).
+    const destino = (!el.hidden && (el.compareDocumentPosition(h2) & Node.DOCUMENT_POSITION_FOLLOWING)) ? el : h2;
+    destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -853,6 +878,31 @@ function desactivaExpres(porClic) {
    (sessionStorage 'vda_natal'). Se rellenan y solo le queda el correo.
    Si llega en frío (anuncio directo), se le ofrece ver un informe entero de ejemplo
    (hasta el 30-oct se le ofrecía la carta gratis). */
+/* ---------- (1-dic, WEB-MOVIL-3011 n.º 7) Orden en el móvil ----------
+   Arriba, título, precio y entrega; después, qué informe y los datos. Lo que incluye
+   el informe (y la muestra) va plegado en «Qué incluye mi informe». Solo por debajo
+   de 1024 px: en ordenador la página no cambia. Se mueven los nodos de siempre (mismos
+   id), antes del prellenado y del pago exprés, que los siguen encontrando. */
+(function ordenMovil() {
+  if (!window.matchMedia || !matchMedia('(max-width: 1023px)').matches) return;
+  const cab = document.querySelector('.producto-cab');
+  if (!cab || !$('te-llega')) return;
+  const plegable = document.createElement('details');
+  plegable.className = 'incluye';
+  const titulo = document.createElement('summary');
+  titulo.textContent = 'Qué incluye mi informe';
+  plegable.append(titulo, $('te-llega'), $('aviso-muestra'));
+  plegable.addEventListener('toggle', () => { if (plegable.open) mideUna('pedido-ve-incluye'); });
+  cab.after(plegable);
+  // «Tus datos de nacimiento» y su entradilla, después de elegir el informe.
+  const h2 = document.querySelector('h2.datos');
+  const entradilla = h2 && h2.nextElementSibling;
+  if (h2 && !$('eleccion').hidden) {
+    $('eleccion').after(h2);
+    if (entradilla && entradilla.matches('p.entradilla')) h2.after(entradilla);
+  }
+})();
+
 (async function prellena() {
   let d = null;
   try { d = JSON.parse(sessionStorage.getItem('vda_natal') || 'null'); } catch (e) {}
@@ -898,6 +948,9 @@ function desactivaExpres(porClic) {
     // entera, y solo si lo que se pide lleva la carta (carta o pack): es una carta natal.
     if (producto() === 'carta' || producto() === 'pack') {
       $('aviso-muestra').hidden = false;
+      // (1-dic) En el móvil la muestra va plegada: que el título lo diga.
+      const tit = document.querySelector('details.incluye summary');
+      if (tit) tit.textContent = 'Qué incluye mi informe (y un ejemplo entero)';
       $('aviso-muestra').querySelector('a').addEventListener('click', () => mide('pedido-a-muestra'));
     }
     return;
