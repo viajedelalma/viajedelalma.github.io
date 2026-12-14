@@ -357,7 +357,7 @@
       '#vda-cookies button{padding:8px 11px;font-size:13px}}' +
       '</style>' +
       (CON_ANUNCIOS
-        // Texto con publicidad: PENDIENTE DEL «SÍ» DE GEMMA (14-dic-2026).
+        // Texto con publicidad: aprobado por Gemma (lun 14-dic-2026, 15:28).
         ? '<div class="in"><p>Usamos cookies de Meta y Google para medir los anuncios y las compras, ' +
           'y de Google para mostrar publicidad en la web. Sin ellas la web funciona igual y no verás publicidad. ' +
           '<a href="/privacidad.html#cookies">Más información</a>.</p>'
