@@ -59,7 +59,8 @@
   const VERSION = CON_ANUNCIOS ? 'meta-google-anuncios-20261214' : 'meta-google-20261110';
   const CLAVE_VERSION = 'vda_cookies_version';
   const CLAVE_PUBLI = 'vda_publicidad';     // 'si' | 'no': publicidad de la web fuera de Europa (solo con CON_ANUNCIOS)
-  const CLAVE_FECHA = 'vda_cookies_fecha';  // cuándo eligió (solo con CON_ANUNCIOS)
+  const CLAVE_FECHA = 'vda_cookies_fecha';  // cuándo eligió la medición (solo con CON_ANUNCIOS)
+  const CLAVE_FECHA_PUBLI = 'vda_publicidad_fecha'; // cuándo eligió la publicidad EN NUESTRA BARRA (solo con CON_ANUNCIOS)
   const VIDA_PERMISO_MS = 730 * 24 * 3600 * 1000; // la AEPD recomienda volver a preguntar como mucho a los 24 meses
   const ESPERA_AVISO_MS = 4000;        // igual que anuncios.js
   const TCF_GOOGLE = 755;              // Google Advertising Products en la lista de IAB
@@ -74,13 +75,19 @@
   let version = null;
   try { version = localStorage.getItem(CLAVE_VERSION); } catch (e) {}
   let publi = null;
-  let fecha = null;
   if (CON_ANUNCIOS) {
-    try { publi = localStorage.getItem(CLAVE_PUBLI); fecha = localStorage.getItem(CLAVE_FECHA); } catch (e) {}
+    let fecha = null, fechaPubli = null;
+    try {
+      publi = localStorage.getItem(CLAVE_PUBLI);
+      fecha = localStorage.getItem(CLAVE_FECHA);
+      fechaPubli = localStorage.getItem(CLAVE_FECHA_PUBLI);
+    } catch (e) {}
     if (publi !== 'si' && publi !== 'no') publi = null;
-    // Pasados 24 meses desde que eligió, se vuelve a preguntar.
+    // Pasados 24 meses desde que eligió, se vuelve a preguntar (cada permiso con su fecha).
     const cuando = Date.parse(fecha || '');
-    if (estado !== null && cuando > 0 && Date.now() - cuando > VIDA_PERMISO_MS) { estado = null; publi = null; }
+    if (estado !== null && cuando > 0 && Date.now() - cuando > VIDA_PERMISO_MS) estado = null;
+    const cuandoPubli = Date.parse(fechaPubli || '');
+    if (!(cuandoPubli > 0) || Date.now() - cuandoPubli > VIDA_PERMISO_MS) publi = null;
   }
   const cola = [];
   const comprasGoogle = new Map();
@@ -88,6 +95,7 @@
   let googleCargado = false;
   let vigilante = null; // ResizeObserver que mantiene el hueco al alto de la barra
   let avisoGoogle = false; // true cuando el aviso certificado de Google (TCF) manda en esta página
+  let retirado = false;    // «volver a elegir» en esta visita: no vale ninguna respuesta vieja del aviso
 
   function permiteGoogle() { return (estado === 'si' || estado === 'google') && version === VERSION; }
   function permiteMeta() { return estado === 'si' || estado === 'meta'; }
@@ -226,7 +234,7 @@
       return estado;
     },
     acepta() {
-      estado = 'si'; version = VERSION; if (CON_ANUNCIOS) publi = 'si'; guarda(); quitaBarra();
+      estado = 'si'; version = VERSION; if (CON_ANUNCIOS) publi = 'si'; guarda(true); quitaBarra();
       if (window.fbq) {
         window.fbq('consent', 'grant');
         cola.splice(0).forEach(a => window.fbq.apply(null, a));
@@ -234,13 +242,13 @@
       cargaGoogle();
       avisaAnuncios();
     },
-    rechaza() { estado = 'no'; version = VERSION; if (CON_ANUNCIOS) publi = 'no'; guarda(); quitaBarra(); revocaMedicion(); avisaAnuncios(); },
+    rechaza() { estado = 'no'; version = VERSION; if (CON_ANUNCIOS) publi = 'no'; guarda(true); quitaBarra(); revocaMedicion(); avisaAnuncios(); },
     /* «Elegir» de la barra (solo con CON_ANUNCIOS): medición y publicidad por separado. */
     elige(opciones) {
       if (!CON_ANUNCIOS) return;
       const medicion = !!(opciones && opciones.medicion);
       publi = opciones && opciones.publicidad ? 'si' : 'no';
-      estado = medicion ? 'si' : 'no'; version = VERSION; guarda(); quitaBarra();
+      estado = medicion ? 'si' : 'no'; version = VERSION; guarda(true); quitaBarra();
       if (medicion) {
         if (window.fbq) { window.fbq('consent', 'grant'); cola.splice(0).forEach(a => window.fbq.apply(null, a)); }
         else cargaPixel();
@@ -254,19 +262,24 @@
     olvida() {
       try {
         localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_VERSION);
-        if (CON_ANUNCIOS) { localStorage.removeItem(CLAVE_PUBLI); localStorage.removeItem(CLAVE_FECHA); }
+        if (CON_ANUNCIOS) { localStorage.removeItem(CLAVE_PUBLI); localStorage.removeItem(CLAVE_FECHA); localStorage.removeItem(CLAVE_FECHA_PUBLI); }
       } catch (e) {}
-      estado = null; version = null; publi = null; revocaMedicion(); avisaAnuncios(true);
+      estado = null; version = null; publi = null; revocaMedicion();
+      if (CON_ANUNCIOS) { retirado = true; ultimoAviso = null; }
+      avisaAnuncios(true);
       if (avisoGoogle && abreAvisoGoogle()) return;
       pintaBarra();
     },
   };
-  function guarda() {
+  /* conPubli: solo cuando la visitante elige en NUESTRA barra; el aviso de
+     Google nunca escribe ni renueva el permiso de publicidad. */
+  function guarda(conPubli) {
     try {
       localStorage.setItem(CLAVE, estado); localStorage.setItem(CLAVE_VERSION, version);
       if (CON_ANUNCIOS) {
-        if (publi) localStorage.setItem(CLAVE_PUBLI, publi);
-        localStorage.setItem(CLAVE_FECHA, new Date().toISOString());
+        const ahora = new Date().toISOString();
+        localStorage.setItem(CLAVE_FECHA, ahora);
+        if (conPubli && publi) { localStorage.setItem(CLAVE_PUBLI, publi); localStorage.setItem(CLAVE_FECHA_PUBLI, ahora); }
       }
     } catch (e) {}
   }
@@ -314,7 +327,7 @@
     try {
       window.googlefc = window.googlefc || {};
       window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
-      window.googlefc.callbackQueue.push({ CONSENT_MODE_DATA_READY: function () { if (ultimoAviso) aplicaAvisoGoogle(ultimoAviso); } });
+      window.googlefc.callbackQueue.push({ CONSENT_MODE_DATA_READY: function () { esperaModo = false; if (ultimoAviso && !retirado) aplicaAvisoGoogle(ultimoAviso); } });
     } catch (e) {}
   }
   function aplicaAvisoGoogle(datos) {
@@ -362,6 +375,9 @@
           if (datos.gdprApplies !== true) return;
           resuelto = true; avisoGoogle = true;
           quitaBarra();
+          // Tras «volver a elegir», solo vale una respuesta NUEVA (useractioncomplete).
+          if (retirado && datos.eventStatus !== 'useractioncomplete') return;
+          if (datos.eventStatus === 'useractioncomplete') retirado = false;
           if (datos.eventStatus === 'tcloaded' || datos.eventStatus === 'useractioncomplete') aplicaAvisoGoogle(datos);
         });
         return;

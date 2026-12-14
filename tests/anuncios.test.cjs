@@ -22,7 +22,8 @@ const metaEncendido = META
   .replace('const CON_ANUNCIOS = false;', 'const CON_ANUNCIOS = true;')
   .replace('const ESPERA_AVISO_MS = 4000;', 'const ESPERA_AVISO_MS = 60;');
 const VERSION_ANUNCIOS = (/var VERSION_COOKIES = '([^']+)'/.exec(ANUNCIOS) || [])[1];
-const PERMISO_FUERA = { vda_cookies: 'si', vda_cookies_version: VERSION_ANUNCIOS, vda_publicidad: 'si', vda_cookies_fecha: new Date().toISOString() };
+const AHORA = new Date().toISOString();
+const PERMISO_FUERA = { vda_cookies: 'si', vda_cookies_version: VERSION_ANUNCIOS, vda_publicidad: 'si', vda_cookies_fecha: AHORA, vda_publicidad_fecha: AHORA };
 
 /* Un DOM mínimo: lo justo para los dos archivos. */
 function navegador({ ruta = '/rituales/yule/', guardado = {}, hueco = true, tcf = null, modo = undefined, sinObservador = false } = {}) {
@@ -212,12 +213,38 @@ test('si la página ya tiene meta.js no lo carga otra vez; sin hueco no carga na
 });
 
 test('B02: un permiso de publicidad sin fecha o de hace más de 24 meses no vale', () => {
-  const sinFecha = { ...PERMISO_FUERA }; delete sinFecha.vda_cookies_fecha;
+  const sinFecha = { ...PERMISO_FUERA }; delete sinFecha.vda_publicidad_fecha;
   const a = navegador({ tcf: FUERA, guardado: sinFecha }).corre(anunciosEncendido);
   assert.equal(a.ctx.adsbygoogle.length, 0);
   const hace25 = new Date(Date.now() - 25 * 30 * 24 * 3600 * 1000).toISOString();
-  const b = navegador({ tcf: FUERA, guardado: { ...PERMISO_FUERA, vda_cookies_fecha: hace25 } }).corre(anunciosEncendido);
+  const b = navegador({ tcf: FUERA, guardado: { ...PERMISO_FUERA, vda_publicidad_fecha: hace25 } }).corre(anunciosEncendido);
   assert.equal(b.ctx.adsbygoogle.length, 0);
+});
+
+test('C02: aceptar la medición en el aviso de Google no renueva un permiso de publicidad caducado', () => {
+  const hace25 = new Date(Date.now() - 25 * 30 * 24 * 3600 * 1000).toISOString();
+  const guardado = { ...PERMISO_FUERA, vda_cookies: 'no', vda_publicidad_fecha: hace25 }; // medición «no» → el aviso la cambia a «sí»
+  const m = navegador({ tcf: [datosTCF()], modo: 1, guardado }).corre(metaEncendido);
+  assert.equal(m.almacen.get('vda_publicidad_fecha'), hace25, 'la fecha de la publicidad no se toca');
+  assert.notEqual(m.almacen.get('vda_cookies_fecha'), AHORA, 'la de la medición sí se renueva');
+  const a = navegador({ tcf: FUERA, guardado: Object.fromEntries(m.almacen) }).corre(anunciosEncendido);
+  assert.equal(a.ctx.adsbygoogle.length, 0);
+});
+
+test('C01: tras «volver a elegir» en Europa, un aviso viejo o el modo de consentimiento pendiente no reactivan la medición', () => {
+  const b = navegador({ tcf: [datosTCF()], modo: 0 }).corre(metaEncendido);
+  // Meta cargado; Google a la espera de CONSENT_MODE_DATA_READY
+  const pendiente = b.ctx.googlefc.callbackQueue[0];
+  b.ctx.vdaMeta.olvida();
+  assert.equal(b.almacen.has('vda_cookies'), false);
+  b.emiteTCF(datosTCF({ estado: 'tcloaded' }));
+  assert.equal(b.almacen.has('vda_cookies'), false, 'un tcloaded viejo no vuelve a guardar el permiso');
+  b.ctx.googlefc._modo = 1;
+  pendiente.CONSENT_MODE_DATA_READY();
+  assert.equal(b.scripts.some(s => s.includes('googletagmanager')), false, 'el modo pendiente no carga Google Ads');
+  assert.equal(b.ctx.vdaMeta.consentimiento(), null);
+  b.emiteTCF(datosTCF({ estado: 'useractioncomplete' }));
+  assert.equal(b.almacen.get('vda_cookies'), 'si', 'una respuesta nueva sí vale');
 });
 
 test('B01: en Europa, «volver a elegir» para el anuncio al momento; un aviso viejo no lo vuelve a pedir; una respuesta nueva sí', () => {

@@ -171,8 +171,9 @@
   }
 
   /* Permiso de publicidad de nuestra barra: lo de esta visita manda; si no,
-     lo guardado, siempre con la versión vigente y una fecha válida de menos
-     de 24 meses (sin fecha, no vale). */
+     lo guardado, siempre con la versión vigente y su propia fecha válida de
+     menos de 24 meses (sin fecha, no vale). El aviso de Google nunca la
+     escribe ni la renueva. */
   function permisoPropio() {
     if (retirado) return false;
     if (publiEnMemoria !== null) return publiEnMemoria === 'si';
@@ -180,7 +181,7 @@
     try {
       publi = localStorage.getItem('vda_publicidad');
       version = localStorage.getItem('vda_cookies_version');
-      fecha = localStorage.getItem('vda_cookies_fecha');
+      fecha = localStorage.getItem('vda_publicidad_fecha'); // solo la escribe una elección en nuestra barra
     } catch (e) {}
     var cuando = Date.parse(fecha || '');
     return publi === 'si' && version === VERSION_COOKIES && cuando > 0 && Date.now() - cuando <= VIDA_PERMISO_MS;
