@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Publicidad de Google AdSense en la web (paso 2, preparado el 14-dic-2026).
+   Publicidad de Google AdSense en la web (paso 2, preparado el 14-dic-2026;
+   arreglos de la revisión de Aina REV-1412-ADSENSE el mismo día).
 
    APAGADO mientras BLOQUE esté vacío: no carga nada de Google, no enseña
    nada y deja los huecos <aside class="vda-publi" hidden> ocultos. Así se
@@ -11,47 +12,52 @@
         juntos: BLOQUE con número y CON_ANUNCIOS apagado no pasa).
      3. AdSense › Privacidad y mensajes › Reglamentos europeos: mensaje de
         Google (CMP certificada TCF) con «No dar el consentimiento» igual de
-        visible que «Dar el consentimiento», y Meta (proveedor 89) en la
-        lista de socios publicitarios, para que una sola pregunta sirva
-        también para el píxel de Meta y la etiqueta de Google Ads.
+        visible que «Dar el consentimiento», Meta (proveedor 89) en la lista
+        de socios publicitarios y el MODO DE CONSENTIMIENTO de Google
+        activado (meta.js lo lee para la etiqueta de Google Ads).
      4. AdSense › Anuncios › Por sitio: anuncios automáticos DESACTIVADOS.
         Solo van los bloques que ponemos nosotras, lejos de las compras.
 
    Qué hace cuando está encendido:
-   - Solo en páginas con contenido que llevan el hueco. Aunque alguien
-     cargue este archivo en una página de pago, descarga, cuenta, baja,
-     redirección o formulario con datos personales, no hace nada (lista
-     NUNCA de abajo).
-   - Carga adsbygoogle.js con las peticiones de anuncios en pausa.
+   - Solo en páginas con contenido que llevan el hueco y no tienen
+     formularios. Aunque alguien cargue este archivo en una página de pago,
+     descarga, cuenta, baja, redirección o con formulario de datos
+     personales, no hace nada (lista NUNCA de abajo).
+   - Carga adsbygoogle.js con las peticiones de anuncios en pausa y pide
+     SIEMPRE anuncios no personalizados (nada de publicidad según
+     creencias o intereses).
    - Europa (EEE, Reino Unido y Suiza): decide el aviso de Google (TCF).
-     Cuando la visitante contesta, se piden los anuncios; si no da el
-     consentimiento, Google solo puede servir anuncios limitados, sin
-     cookies publicitarias.
-   - Fuera de Europa, o si el aviso de Google no aparece (bloqueador): solo
-     hay anuncios si la visitante pulsó «Aceptar» en nuestra barra de
-     cookies. Con «Solo lo necesario» o sin contestar, no se pide ningún
-     anuncio y el hueco sigue oculto. Fuera de Europa se piden anuncios no
-     personalizados, como la etiqueta de Google Ads de meta.js. En las
-     páginas que no cargaban meta.js (artículos, términos, tablero, guía
-     de Yule) se carga aquí, para que la barra pueda preguntar.
+     Solo hay anuncio si la visitante da el consentimiento a la finalidad 1
+     (guardar en el dispositivo) y a Google (proveedor 755). Si dice que no,
+     no se pide ningún anuncio, tampoco «limitado».
+   - Fuera de Europa: solo hay anuncios si la visitante aceptó la
+     publicidad en nuestra barra («Aceptar» o «Elegir» › Publicidad).
+   - Si el aviso de Google no aparece en 4 s (bloqueador, fallo), no se
+     pide ningún anuncio: no sabemos dónde está la visitante.
+   - Si se retira el permiso (en el aviso de Google o en nuestra barra), se
+     pausan las peticiones y el hueco se vacía y se oculta en ese momento.
    - Cada hueco lleva el rótulo «Publicidad». Mientras un anuncio está en
-     pantalla se esconde la barra fija de compra (.barra) para que nunca
-     quede encima del anuncio ni pegada a él.
+     pantalla se esconden la barra fija de compra (.barra) y el botón de
+     música (.musica). Sin IntersectionObserver no se pide ningún anuncio.
+   - En las páginas que no cargaban meta.js (artículos, términos, tablero,
+     guía de Yule) se carga aquí, para que la barra pueda preguntar.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   var CLIENTE = 'ca-pub-5060097908715345';      // la misma cuenta que ads.txt y la app
   var BLOQUE = '';                              // data-ad-slot de «Web · contenido». Vacío = apagado.
   var VERSION_COOKIES = 'meta-google-anuncios-20261214'; // igual que meta.js con CON_ANUNCIOS
-  var ESPERA_AVISO_MS = 4000;                   // lo que se espera al aviso de Google antes de seguir sin él
+  var ESPERA_AVISO_MS = 4000;                   // lo que se espera al aviso de Google
+  var TCF_GOOGLE = 755;                         // Google Advertising Products en la lista de IAB
 
-  /* Rutas que nunca llevan publicidad (Google no la admite en páginas sin
-     contenido ni de fin de recorrido, y no queremos código de anuncios
-     donde se escriben datos personales o se ve un código de regalo). */
+  /* Rutas que nunca llevan publicidad: sin contenido o fin de recorrido
+     (Google no la admite), con formularios de datos personales o correo
+     (lo dice nuestra política de privacidad) o con un código en la página. */
   var NUNCA = [
     /\/gracias(\.html|\/|-)/, /\/pedido\.html$/, /^\/mi-espacio\//, /^\/resumen\//,
-    /^\/regalo\/(canjear|vale|gracias)\//, /^\/voluntarias\//, /^\/borrar-cuenta/,
-    /^\/r\//, /^\/fb\//, /\/descarga-/, /^\/web\//, /^\/web-prueba\//, /^\/404/, /^\/tania\//
+    /^\/regalo\//, /^\/carta\//, /^\/app\//, /^\/calendario-ilustrado\//, /^\/samhain\//,
+    /^\/voluntarias\//, /^\/borrar-cuenta/, /^\/r\//, /^\/fb\//, /\/descarga-/,
+    /^\/web\//, /^\/web-prueba\//, /^\/404/, /^\/tania\//
   ];
 
   var activo = /^[0-9]{6,12}$/.test(BLOQUE);
@@ -69,7 +75,7 @@
 
   var huecos = [];
   var pedidos = false;
-  var aviso = null; // null = sin saber; true = Europa con aviso de Google; false = sin aviso
+  var region = null; // null = sin saber; 'europa' (aviso de Google) · 'fuera' · 'sin-aviso'
 
   function marca(estado) { window.vdaAnuncios.estado = estado; }
 
@@ -80,7 +86,8 @@
 
   function cargaLibreria() {
     var c = cola();
-    c.pauseAdRequests = 1; // nada se pide hasta que haya permiso
+    c.pauseAdRequests = 1;            // nada se pide hasta que haya permiso
+    c.requestNonPersonalizedAds = 1;  // nunca personalizados
     var s = document.createElement('script');
     s.async = true;
     s.crossOrigin = 'anonymous';
@@ -99,8 +106,8 @@
       '.vda-publi-etiqueta{margin:0 0 8px;font:12px/1.4 Karla,"Helvetica Neue",Arial,sans-serif;' +
       'letter-spacing:.14em;text-transform:uppercase;color:rgba(237,231,220,.62)}' +
       '.vda-publi ins.adsbygoogle{display:block;min-height:50px}' +
-      /* Mientras un anuncio se ve, la barra fija de compra se esconde. */
-      'html.vda-publi-en-pantalla .barra{visibility:hidden!important;pointer-events:none!important}';
+      /* Mientras un anuncio se ve, la barra fija de compra y el botón de música se esconden. */
+      'html.vda-publi-en-pantalla .barra,html.vda-publi-en-pantalla .musica{visibility:hidden!important;pointer-events:none!important}';
     document.head.appendChild(st);
   }
 
@@ -109,24 +116,26 @@
     for (var i = 0; i < lista.length && i < 1; i++) huecos.push(lista[i]); // uno por página
   }
 
+  var vigilante = null;
   function vigilaPantalla() {
-    if (!window.IntersectionObserver) return;
+    if (vigilante) return;
     var visibles = new Set();
-    var io = new IntersectionObserver(function (entradas) {
+    vigilante = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (e) {
         if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target);
       });
       document.documentElement.classList.toggle('vda-publi-en-pantalla', visibles.size > 0);
     }, { rootMargin: '120px 0px 120px 0px' });
-    huecos.forEach(function (h) { io.observe(h); });
+    huecos.forEach(function (h) { vigilante.observe(h); });
   }
 
-  /* Rellena los huecos y reanuda las peticiones. Una sola vez. */
-  function pide(noPersonalizados) {
+  /* Rellena los huecos y reanuda las peticiones. */
+  function pide() {
     if (pedidos || !huecos.length) return;
+    if (!window.IntersectionObserver) { marca('sin-observador'); return; }
     pedidos = true;
     var c = cola();
-    if (noPersonalizados) c.requestNonPersonalizedAds = 1;
+    c.requestNonPersonalizedAds = 1;
     huecos.forEach(function (h) {
       h.innerHTML = '';
       var p = document.createElement('p');
@@ -145,25 +154,35 @@
     });
     vigilaPantalla();
     c.pauseAdRequests = 0;
-    marca(noPersonalizados ? 'pedidos-no-personalizados' : 'pedidos-segun-aviso-de-google');
+    marca(region === 'europa' ? 'pedidos-con-aviso-de-google' : 'pedidos-con-nuestra-barra');
+  }
+
+  /* Retirada del permiso: no se piden más anuncios y el hueco se vacía. */
+  function para(motivo) {
+    var c = cola();
+    c.pauseAdRequests = 1;
+    huecos.forEach(function (h) { h.innerHTML = ''; h.hidden = true; });
+    document.documentElement.classList.remove('vda-publi-en-pantalla');
+    pedidos = false;
+    marca(motivo);
   }
 
   function permisoPropio() {
-    var estado = null, version = null;
-    try { estado = localStorage.getItem('vda_cookies'); version = localStorage.getItem('vda_cookies_version'); } catch (e) {}
-    return (estado === 'si' || estado === 'google') && version === VERSION_COOKIES;
+    var publi = null, version = null;
+    try { publi = localStorage.getItem('vda_publicidad'); version = localStorage.getItem('vda_cookies_version'); } catch (e) {}
+    return publi === 'si' && version === VERSION_COOKIES;
   }
 
-  /* Fuera de Europa: solo con el «Aceptar» de nuestra barra. */
-  function sinAvisoDeGoogle() {
-    if (aviso !== null) return;
-    aviso = false;
-    if (permisoPropio()) { pide(true); return; }
-    marca('sin-permiso');
+  /* Fuera de Europa: solo con el permiso de publicidad de nuestra barra. */
+  function fueraDeEuropa() {
+    region = 'fuera';
+    if (permisoPropio()) pide(); else marca('sin-permiso');
     document.addEventListener('vda-cookies', function () {
-      if (permisoPropio()) pide(true);
+      if (permisoPropio()) pide(); else if (pedidos) para('permiso-retirado'); else marca('sin-permiso');
     });
   }
+
+  function consiente(mapa, n) { return !!(mapa && mapa[n] === true); }
 
   /* Europa: el aviso certificado de Google decide (TCF). */
   function escuchaAviso() {
@@ -171,16 +190,23 @@
     (function busca() {
       if (typeof window.__tcfapi === 'function') {
         window.__tcfapi('addEventListener', 2, function (datos, ok) {
-          if (!ok || !datos) return;
-          if (datos.gdprApplies === false) { sinAvisoDeGoogle(); return; }
+          if (!ok || !datos || region === 'fuera' || region === 'sin-aviso') return;
+          if (datos.gdprApplies === false) { fueraDeEuropa(); return; }
           if (datos.gdprApplies !== true) return;
-          aviso = true;
-          if (datos.eventStatus === 'tcloaded' || datos.eventStatus === 'useractioncomplete') pide(false);
-          else marca('esperando-respuesta-al-aviso');
+          region = 'europa';
+          if (datos.eventStatus !== 'tcloaded' && datos.eventStatus !== 'useractioncomplete') {
+            if (!pedidos) marca('esperando-respuesta-al-aviso');
+            return;
+          }
+          var permitido = consiente(datos.purpose && datos.purpose.consents, 1) &&
+                          consiente(datos.vendor && datos.vendor.consents, TCF_GOOGLE);
+          if (permitido) pide();
+          else if (pedidos) para('permiso-retirado');
+          else marca('sin-permiso');
         });
         return;
       }
-      if (Date.now() - inicio >= ESPERA_AVISO_MS) { sinAvisoDeGoogle(); return; }
+      if (Date.now() - inicio >= ESPERA_AVISO_MS) { region = 'sin-aviso'; marca('sin-aviso-de-google'); return; }
       setTimeout(busca, 100);
     })();
   }

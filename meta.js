@@ -58,6 +58,9 @@
   const CLAVE = 'vda_cookies';         // 'si' | 'no' | 'meta' | 'google' (estas dos, solo desde el aviso de Google)
   const VERSION = CON_ANUNCIOS ? 'meta-google-anuncios-20261214' : 'meta-google-20261110';
   const CLAVE_VERSION = 'vda_cookies_version';
+  const CLAVE_PUBLI = 'vda_publicidad';     // 'si' | 'no': publicidad de la web fuera de Europa (solo con CON_ANUNCIOS)
+  const CLAVE_FECHA = 'vda_cookies_fecha';  // cuándo eligió (solo con CON_ANUNCIOS)
+  const VIDA_PERMISO_MS = 730 * 24 * 3600 * 1000; // la AEPD recomienda volver a preguntar como mucho a los 24 meses
   const ESPERA_AVISO_MS = 4000;        // igual que anuncios.js
   const TCF_GOOGLE = 755;              // Google Advertising Products en la lista de IAB
   const AC_META = 89;                  // Meta en la lista de «consentimiento adicional» de Google
@@ -70,6 +73,15 @@
   if (VALIDOS.indexOf(estado) === -1) estado = null;
   let version = null;
   try { version = localStorage.getItem(CLAVE_VERSION); } catch (e) {}
+  let publi = null;
+  let fecha = null;
+  if (CON_ANUNCIOS) {
+    try { publi = localStorage.getItem(CLAVE_PUBLI); fecha = localStorage.getItem(CLAVE_FECHA); } catch (e) {}
+    if (publi !== 'si' && publi !== 'no') publi = null;
+    // Pasados 24 meses desde que eligió, se vuelve a preguntar.
+    const cuando = Date.parse(fecha || '');
+    if (estado !== null && cuando > 0 && Date.now() - cuando > VIDA_PERMISO_MS) { estado = null; publi = null; }
+  }
   const cola = [];
   const comprasGoogle = new Map();
   const enviadasGoogle = new Set();
@@ -214,7 +226,7 @@
       return estado;
     },
     acepta() {
-      estado = 'si'; version = VERSION; guarda(); quitaBarra();
+      estado = 'si'; version = VERSION; if (CON_ANUNCIOS) publi = 'si'; guarda(); quitaBarra();
       if (window.fbq) {
         window.fbq('consent', 'grant');
         cola.splice(0).forEach(a => window.fbq.apply(null, a));
@@ -222,16 +234,42 @@
       cargaGoogle();
       avisaAnuncios();
     },
-    rechaza() { estado = 'no'; version = VERSION; guarda(); quitaBarra(); revocaMedicion(); avisaAnuncios(); },
+    rechaza() { estado = 'no'; version = VERSION; if (CON_ANUNCIOS) publi = 'no'; guarda(); quitaBarra(); revocaMedicion(); avisaAnuncios(); },
+    /* «Elegir» de la barra (solo con CON_ANUNCIOS): medición y publicidad por separado. */
+    elige(opciones) {
+      if (!CON_ANUNCIOS) return;
+      const medicion = !!(opciones && opciones.medicion);
+      publi = opciones && opciones.publicidad ? 'si' : 'no';
+      estado = medicion ? 'si' : 'no'; version = VERSION; guarda(); quitaBarra();
+      if (medicion) {
+        if (window.fbq) { window.fbq('consent', 'grant'); cola.splice(0).forEach(a => window.fbq.apply(null, a)); }
+        else cargaPixel();
+        cargaGoogle();
+      } else revocaMedicion();
+      avisaAnuncios();
+    },
     /* Para el enlace «Cambiar mis cookies» de la política de privacidad.
-       Si en esta visita manda el aviso de Google, se vuelve a abrir ese aviso. */
+       Retira antes todo el permiso; si en esta visita manda el aviso de
+       Google, se vuelve a abrir ese aviso; si no, nuestra barra. */
     olvida() {
+      try {
+        localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_VERSION);
+        if (CON_ANUNCIOS) { localStorage.removeItem(CLAVE_PUBLI); localStorage.removeItem(CLAVE_FECHA); }
+      } catch (e) {}
+      estado = null; version = null; publi = null; revocaMedicion(); avisaAnuncios();
       if (avisoGoogle && abreAvisoGoogle()) return;
-      try { localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_VERSION); } catch (e) {}
-      estado = null; version = null; revocaMedicion(); pintaBarra();
+      pintaBarra();
     },
   };
-  function guarda() { try { localStorage.setItem(CLAVE, estado); localStorage.setItem(CLAVE_VERSION, version); } catch (e) {} }
+  function guarda() {
+    try {
+      localStorage.setItem(CLAVE, estado); localStorage.setItem(CLAVE_VERSION, version);
+      if (CON_ANUNCIOS) {
+        if (publi) localStorage.setItem(CLAVE_PUBLI, publi);
+        localStorage.setItem(CLAVE_FECHA, new Date().toISOString());
+      }
+    } catch (e) {}
+  }
 
   /* anuncios.js escucha este evento para pedir (o no) los anuncios fuera de Europa. */
   function avisaAnuncios() {
@@ -251,9 +289,34 @@
     return (partes[1] || '').split('.').indexOf(String(id)) !== -1;
   }
   function consiente(mapa, n) { return !!(mapa && mapa[n] === true); }
+  /* Google Ads, con las señales oficiales del modo de consentimiento del
+     aviso de Google (ad_storage y ad_user_data). null = aún no se saben. */
+  function googleSegunAviso() {
+    try {
+      const fc = window.googlefc;
+      if (!fc || typeof fc.getGoogleConsentModeValues !== 'function') return null;
+      const v = fc.getGoogleConsentModeValues();
+      const E = fc.ConsentModePurposeStatusEnum || { UNKNOWN: 0, GRANTED: 1 };
+      if (!v || v.adStoragePurposeConsentStatus === E.UNKNOWN || v.adUserDataPurposeConsentStatus === E.UNKNOWN) return null;
+      return v.adStoragePurposeConsentStatus === E.GRANTED && v.adUserDataPurposeConsentStatus === E.GRANTED;
+    } catch (e) { return null; }
+  }
+  let esperaModo = false;
+  let ultimoAviso = null;
+  function esperaModoConsentimiento() {
+    if (esperaModo) return;
+    esperaModo = true;
+    try {
+      window.googlefc = window.googlefc || {};
+      window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+      window.googlefc.callbackQueue.push({ CONSENT_MODE_DATA_READY: function () { if (ultimoAviso) aplicaAvisoGoogle(ultimoAviso); } });
+    } catch (e) {}
+  }
   function aplicaAvisoGoogle(datos) {
+    ultimoAviso = datos;
     const fin1y7 = consiente(datos.purpose && datos.purpose.consents, 1) && consiente(datos.purpose && datos.purpose.consents, 7);
-    const google = fin1y7 && consiente(datos.vendor && datos.vendor.consents, TCF_GOOGLE);
+    let google = googleSegunAviso();
+    if (google === null) { esperaModoConsentimiento(); google = false; } // mientras no se sabe, Google Ads no se carga
     const meta = fin1y7 && consienteAdicional(datos.addtlConsent, AC_META);
     const nuevo = meta && google ? 'si' : meta ? 'meta' : google ? 'google' : 'no';
     quitaBarra();
@@ -355,25 +418,58 @@
       '#vda-cookies .in{gap:6px 10px}' +
       '#vda-cookies p{flex:1 1 180px}' +
       '#vda-cookies button{padding:8px 11px;font-size:13px}}' +
+      (CON_ANUNCIOS
+        /* Con publicidad (AEPD): los tres botones con el mismo peso y un panel para elegir por finalidades. */
+        ? '#vda-cookies .si,#vda-cookies .no,#vda-cookies .elige,#vda-cookies .guarda{background:#221A3D;color:#EDE7DC;border:1px solid rgba(201,168,76,.75)}' +
+          /* !important: movil.css pone dos columnas a la barra en el móvil. */
+          '#vda-cookies .b{flex:1 1 100%;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}' +
+          '#vda-cookies .b button{width:100%;min-width:0;line-height:1.25}' +
+          '#vda-cookies .panel{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:4px}' +
+          '#vda-cookies .panel[hidden]{display:none}' +
+          '#vda-cookies label{display:flex;gap:8px;align-items:flex-start;color:#EDE7DC;flex:1 1 260px}' +
+          '#vda-cookies input{margin-top:3px;accent-color:#C9A84C}'
+        : '') +
       '</style>' +
       (CON_ANUNCIOS
-        // Texto con publicidad: aprobado por Gemma (lun 14-dic-2026, 15:28).
+        // Texto con publicidad: PENDIENTE DEL «SÍ» DE GEMMA a la versión tras la revisión de Aina (lun 14-dic-2026).
         ? '<div class="in"><p>Usamos cookies de Meta y Google para medir los anuncios y las compras, ' +
-          'y de Google para mostrar publicidad en la web. Sin ellas la web funciona igual y no verás publicidad. ' +
-          '<a href="/privacidad.html#cookies">Más información</a>.</p>'
+          'y de Google para mostrar publicidad no personalizada en la web. Sin ellas la web funciona igual y no verás publicidad. ' +
+          '<a href="/privacidad.html#cookies">Más información</a>.</p>' +
+          '<div class="b"><button type="button" class="no">Solo lo necesario</button>' +
+          '<button type="button" class="elige" aria-expanded="false">Elegir</button>' +
+          '<button type="button" class="si">Aceptar</button></div>' +
+          '<div class="panel" hidden>' +
+          '<label><input type="checkbox" class="op-medicion"> Medir los anuncios y las compras (Meta y Google Ads)</label>' +
+          '<label><input type="checkbox" class="op-publi"> Publicidad no personalizada en la web (Google AdSense)</label>' +
+          '<button type="button" class="guarda">Guardar mi elección</button></div></div>'
         : '<div class="in"><p>Usamos cookies de Meta y Google para medir los anuncios y las compras. ' +
-          'Sin ellas la web funciona igual. <a href="/privacidad.html#cookies">Más información</a>.</p>') +
-      '<div class="b"><button type="button" class="no">Solo lo necesario</button>' +
-      '<button type="button" class="si">Aceptar</button></div></div>';
+          'Sin ellas la web funciona igual. <a href="/privacidad.html#cookies">Más información</a>.</p>' +
+          '<div class="b"><button type="button" class="no">Solo lo necesario</button>' +
+          '<button type="button" class="si">Aceptar</button></div></div>');
     b.querySelector('.si').addEventListener('click', window.vdaMeta.acepta);
     b.querySelector('.no').addEventListener('click', window.vdaMeta.rechaza);
+    if (CON_ANUNCIOS) {
+      const panel = b.querySelector('.panel'), elige = b.querySelector('.elige');
+      elige.addEventListener('click', function () {
+        panel.hidden = !panel.hidden;
+        elige.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      });
+      b.querySelector('.guarda').addEventListener('click', function () {
+        window.vdaMeta.elige({
+          medicion: !!b.querySelector('.op-medicion').checked,
+          publicidad: !!b.querySelector('.op-publi').checked
+        });
+      });
+    }
     document.body.appendChild(b);
     reservaHueco(b);
   }
 
   if (!PIXEL_ID) return; // sin ID no hay nada que preguntar
-  if (permiteMeta()) cargaPixel();
-  if (permiteGoogle()) cargaGoogle();
+  const aplicaGuardado = function () {
+    if (permiteMeta()) cargaPixel();
+    if (permiteGoogle()) cargaGoogle();
+  };
   /* Hay que preguntar si no ha contestado, o si su permiso es de una versión
      anterior. Un «no» vale siempre. 'meta' y 'google' solo salen del aviso de
      Google y llevan siempre la versión vigente. */
@@ -383,6 +479,9 @@
     if (document.body) pintaBarra();
     else document.addEventListener('DOMContentLoaded', pintaBarra, { once: true });
   };
-  if (CON_ANUNCIOS && paginaConAnuncios()) escuchaAvisoGoogle(pinta);
-  else pinta();
+  /* En las páginas con publicidad no se carga NADA hasta saber si manda el
+     aviso de Google (Europa) o nuestra barra (fuera de Europa, o sin aviso
+     en 4 s: bloqueador o fallo; entonces vale lo guardado y nuestra barra). */
+  if (CON_ANUNCIOS && paginaConAnuncios()) escuchaAvisoGoogle(function () { aplicaGuardado(); pinta(); });
+  else { aplicaGuardado(); pinta(); }
 })();
