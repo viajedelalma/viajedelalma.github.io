@@ -49,6 +49,7 @@
   var VERSION_COOKIES = 'meta-google-anuncios-20261214'; // igual que meta.js con CON_ANUNCIOS
   var ESPERA_AVISO_MS = 4000;                   // lo que se espera al aviso de Google
   var TCF_GOOGLE = 755;                         // Google Advertising Products en la lista de IAB
+  var VIDA_PERMISO_MS = 730 * 24 * 3600 * 1000; // como meta.js: a los 24 meses el permiso caduca
 
   /* Rutas que nunca llevan publicidad: sin contenido o fin de recorrido
      (Google no la admite), con formularios de datos personales o correo
@@ -75,7 +76,9 @@
 
   var huecos = [];
   var pedidos = false;
-  var region = null; // null = sin saber; 'europa' (aviso de Google) · 'fuera' · 'sin-aviso'
+  var region = null;      // null = sin saber; 'europa' (aviso de Google) · 'fuera' · 'sin-aviso'
+  var retirado = false;   // retirada explícita en esta visita: manda sobre lo guardado y sobre avisos viejos
+  var publiEnMemoria = null; // la última decisión de nuestra barra en esta visita ('si' | 'no' | null)
 
   function marca(estado) { window.vdaAnuncios.estado = estado; }
 
@@ -167,19 +170,41 @@
     marca(motivo);
   }
 
+  /* Permiso de publicidad de nuestra barra: lo de esta visita manda; si no,
+     lo guardado, siempre con la versión vigente y una fecha válida de menos
+     de 24 meses (sin fecha, no vale). */
   function permisoPropio() {
-    var publi = null, version = null;
-    try { publi = localStorage.getItem('vda_publicidad'); version = localStorage.getItem('vda_cookies_version'); } catch (e) {}
-    return publi === 'si' && version === VERSION_COOKIES;
+    if (retirado) return false;
+    if (publiEnMemoria !== null) return publiEnMemoria === 'si';
+    var publi = null, version = null, fecha = null;
+    try {
+      publi = localStorage.getItem('vda_publicidad');
+      version = localStorage.getItem('vda_cookies_version');
+      fecha = localStorage.getItem('vda_cookies_fecha');
+    } catch (e) {}
+    var cuando = Date.parse(fecha || '');
+    return publi === 'si' && version === VERSION_COOKIES && cuando > 0 && Date.now() - cuando <= VIDA_PERMISO_MS;
   }
+
+  /* Lo que decide nuestra barra (o «volver a elegir») en esta visita, en
+     cualquier región. Una retirada para el anuncio al momento, también en
+     Europa mientras se vuelve a contestar al aviso de Google. */
+  document.addEventListener('vda-cookies', function (ev) {
+    var d = (ev && ev.detail) || {};
+    if (d.retirado) {
+      retirado = true; publiEnMemoria = null;
+      if (pedidos) para('permiso-retirado'); else marca('sin-permiso');
+      return;
+    }
+    if (d.publicidad === 'si' || d.publicidad === 'no') { retirado = false; publiEnMemoria = d.publicidad; }
+    if (region !== 'fuera') return; // en Europa decide el aviso de Google
+    if (permisoPropio()) pide(); else if (pedidos) para('permiso-retirado'); else marca('sin-permiso');
+  });
 
   /* Fuera de Europa: solo con el permiso de publicidad de nuestra barra. */
   function fueraDeEuropa() {
     region = 'fuera';
     if (permisoPropio()) pide(); else marca('sin-permiso');
-    document.addEventListener('vda-cookies', function () {
-      if (permisoPropio()) pide(); else if (pedidos) para('permiso-retirado'); else marca('sin-permiso');
-    });
   }
 
   function consiente(mapa, n) { return !!(mapa && mapa[n] === true); }
@@ -198,6 +223,8 @@
             if (!pedidos) marca('esperando-respuesta-al-aviso');
             return;
           }
+          if (retirado && datos.eventStatus !== 'useractioncomplete') return; // aviso viejo tras retirar: no vale
+          if (datos.eventStatus === 'useractioncomplete') retirado = false;
           var permitido = consiente(datos.purpose && datos.purpose.consents, 1) &&
                           consiente(datos.vendor && datos.vendor.consents, TCF_GOOGLE);
           if (permitido) pide();

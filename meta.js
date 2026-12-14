@@ -256,7 +256,7 @@
         localStorage.removeItem(CLAVE); localStorage.removeItem(CLAVE_VERSION);
         if (CON_ANUNCIOS) { localStorage.removeItem(CLAVE_PUBLI); localStorage.removeItem(CLAVE_FECHA); }
       } catch (e) {}
-      estado = null; version = null; publi = null; revocaMedicion(); avisaAnuncios();
+      estado = null; version = null; publi = null; revocaMedicion(); avisaAnuncios(true);
       if (avisoGoogle && abreAvisoGoogle()) return;
       pintaBarra();
     },
@@ -271,10 +271,15 @@
     } catch (e) {}
   }
 
-  /* anuncios.js escucha este evento para pedir (o no) los anuncios fuera de Europa. */
-  function avisaAnuncios() {
+  /* anuncios.js escucha este evento. Lleva la decisión en memoria (no depende
+     de que se haya podido guardar) y, al retirar el permiso, «retirado». */
+  function avisaAnuncios(retirado) {
     if (!CON_ANUNCIOS) return;
-    try { document.dispatchEvent(new CustomEvent('vda-cookies', { detail: estado })); } catch (e) {}
+    try {
+      document.dispatchEvent(new CustomEvent('vda-cookies', {
+        detail: { medicion: estado, publicidad: publi, version: version, retirado: !!retirado }
+      }));
+    } catch (e) {}
   }
 
   /* ── Aviso certificado de Google (TCF), solo con CON_ANUNCIOS ──────────── */
@@ -320,16 +325,20 @@
     const meta = fin1y7 && consienteAdicional(datos.addtlConsent, AC_META);
     const nuevo = meta && google ? 'si' : meta ? 'meta' : google ? 'google' : 'no';
     quitaBarra();
-    if (nuevo === estado && version === VERSION) return;
-    estado = nuevo; version = VERSION; guarda();
-    if (!meta) revocaMeta();
-    if (!google) revocaGoogle();
+    // Si coincide con lo guardado no se vuelve a escribir, pero SÍ se aplica
+    // en esta página (en una visita nueva las etiquetas aún no están cargadas).
+    const cambia = !(nuevo === estado && version === VERSION);
+    if (cambia) {
+      estado = nuevo; version = VERSION; guarda();
+      if (!meta) revocaMeta();
+      if (!google) revocaGoogle();
+    }
     if (meta) {
       if (window.fbq) { window.fbq('consent', 'grant'); cola.splice(0).forEach(a => window.fbq.apply(null, a)); }
       else cargaPixel();
     }
     if (google) cargaGoogle();
-    avisaAnuncios();
+    if (cambia) avisaAnuncios();
   }
   function abreAvisoGoogle() {
     try {

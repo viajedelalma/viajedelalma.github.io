@@ -22,7 +22,7 @@ const metaEncendido = META
   .replace('const CON_ANUNCIOS = false;', 'const CON_ANUNCIOS = true;')
   .replace('const ESPERA_AVISO_MS = 4000;', 'const ESPERA_AVISO_MS = 60;');
 const VERSION_ANUNCIOS = (/var VERSION_COOKIES = '([^']+)'/.exec(ANUNCIOS) || [])[1];
-const PERMISO_FUERA = { vda_cookies: 'si', vda_cookies_version: VERSION_ANUNCIOS, vda_publicidad: 'si' };
+const PERMISO_FUERA = { vda_cookies: 'si', vda_cookies_version: VERSION_ANUNCIOS, vda_publicidad: 'si', vda_cookies_fecha: new Date().toISOString() };
 
 /* Un DOM mínimo: lo justo para los dos archivos. */
 function navegador({ ruta = '/rituales/yule/', guardado = {}, hueco = true, tcf = null, modo = undefined, sinObservador = false } = {}) {
@@ -146,11 +146,11 @@ test('fuera de Europa: medir sí pero publicidad no (Elegir) → sin anuncio; y 
 test('fuera de Europa: aceptar durante la visita pide el anuncio y retirarlo lo para y lo oculta', () => {
   const b = navegador({ tcf: FUERA }).corre(anunciosEncendido);
   for (const [k, v] of Object.entries(PERMISO_FUERA)) b.almacen.set(k, v);
-  b.ctx.document.dispatchEvent(new b.ctx.CustomEvent('vda-cookies', { detail: 'si' }));
+  b.ctx.document.dispatchEvent(new b.ctx.CustomEvent('vda-cookies', { detail: { medicion: 'si', publicidad: 'si' } }));
   assert.equal(b.huecos[0].hidden, false);
   assert.equal(b.ctx.adsbygoogle.length, 1);
-  b.almacen.set('vda_publicidad', 'no');
-  b.ctx.document.dispatchEvent(new b.ctx.CustomEvent('vda-cookies', { detail: 'no' }));
+  // La retirada manda en memoria aunque no se haya podido guardar (lo guardado sigue diciendo «sí»).
+  b.ctx.document.dispatchEvent(new b.ctx.CustomEvent('vda-cookies', { detail: { medicion: 'no', publicidad: 'no' } }));
   assert.equal(b.huecos[0].hidden, true);
   assert.equal(b.huecos[0].children.length, 0);
   assert.equal(b.ctx.adsbygoogle.pauseAdRequests, 1);
@@ -211,7 +211,53 @@ test('si la página ya tiene meta.js no lo carga otra vez; sin hueco no carga na
   assert.equal(c.scripts.length, 0);
 });
 
+test('B02: un permiso de publicidad sin fecha o de hace más de 24 meses no vale', () => {
+  const sinFecha = { ...PERMISO_FUERA }; delete sinFecha.vda_cookies_fecha;
+  const a = navegador({ tcf: FUERA, guardado: sinFecha }).corre(anunciosEncendido);
+  assert.equal(a.ctx.adsbygoogle.length, 0);
+  const hace25 = new Date(Date.now() - 25 * 30 * 24 * 3600 * 1000).toISOString();
+  const b = navegador({ tcf: FUERA, guardado: { ...PERMISO_FUERA, vda_cookies_fecha: hace25 } }).corre(anunciosEncendido);
+  assert.equal(b.ctx.adsbygoogle.length, 0);
+});
+
+test('B01: en Europa, «volver a elegir» para el anuncio al momento; un aviso viejo no lo vuelve a pedir; una respuesta nueva sí', () => {
+  const b = navegador({ tcf: [datosTCF({ estado: 'tcloaded' })] }).corre(anunciosEncendido);
+  assert.equal(b.huecos[0].hidden, false);
+  b.ctx.document.dispatchEvent(new b.ctx.CustomEvent('vda-cookies', { detail: { retirado: true } }));
+  assert.equal(b.huecos[0].hidden, true);
+  assert.equal(b.ctx.adsbygoogle.pauseAdRequests, 1);
+  b.emiteTCF(datosTCF({ estado: 'tcloaded' }));
+  assert.equal(b.huecos[0].hidden, true, 'un tcloaded viejo tras retirar no vale');
+  b.emiteTCF(datosTCF({ estado: 'useractioncomplete' }));
+  assert.equal(b.huecos[0].hidden, false, 'la respuesta nueva al aviso sí');
+});
+
+test('B01: fuera de Europa, la retirada manda aunque lo guardado siga diciendo «sí»', () => {
+  const b = navegador({ tcf: FUERA, guardado: PERMISO_FUERA }).corre(anunciosEncendido);
+  assert.equal(b.huecos[0].hidden, false);
+  b.ctx.document.dispatchEvent(new b.ctx.CustomEvent('vda-cookies', { detail: { retirado: true } }));
+  assert.equal(b.huecos[0].hidden, true);
+  b.ctx.document.dispatchEvent(new b.ctx.CustomEvent('vda-cookies', { detail: { medicion: 'no', publicidad: 'si' } }));
+  assert.equal(b.huecos[0].hidden, false, 'si vuelve a elegir publicidad, se pide otra vez');
+});
+
 /* ── meta.js con publicidad ──────────────────────────────────────────── */
+
+test('B03: en Europa, una visita nueva con el mismo permiso guardado SÍ carga Meta y Google Ads', () => {
+  const b = navegador({ tcf: [datosTCF({ estado: 'tcloaded' })], modo: 1, guardado: PERMISO_FUERA }).corre(metaEncendido);
+  assert.ok(typeof b.ctx.fbq === 'function');
+  assert.ok(b.scripts.some(s => s.includes('googletagmanager')));
+});
+
+test('meta.js: «volver a elegir» avisa a anuncios.js con «retirado»', () => {
+  const b = navegador({ tcf: FUERA }).corre(metaEncendido);
+  const vistos = [];
+  b.ctx.document.addEventListener('vda-cookies', ev => vistos.push(ev.detail));
+  b.ctx.vdaMeta.acepta();
+  b.ctx.vdaMeta.olvida();
+  assert.deepEqual(vistos.map(d => [d.publicidad, d.retirado]), [['si', false], [null, true]]);
+});
+
 
 test('meta.js en Europa: nada se carga antes de la respuesta, aunque hubiera un «sí» guardado', () => {
   const b = navegador({ tcf: [datosTCF({ estado: 'cmpuishown' })], modo: 0, guardado: PERMISO_FUERA }).corre(metaEncendido);
