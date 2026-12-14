@@ -105,7 +105,7 @@ test('encendido en una página prohibida (pedidos, formularios, cuentas, descarg
   for (const ruta of ['/carta/', '/carta/pedido.html', '/sinastria/pedido.html', '/regalo/', '/regalo/canjear/', '/regalo/vale/',
     '/app/', '/calendario-ilustrado/', '/samhain/', '/gracias.html', '/mi-espacio/', '/resumen/', '/resumen/ajustes/',
     '/voluntarias/', '/r/instagram/', '/fb/carta/play/', '/calendario-2027/descarga-norte-4728d25be4/',
-    '/samhain/gracias-df60abcc43/', '/borrar-cuenta.html', '/web/', '/tania/']) {
+    '/samhain/gracias-df60abcc43/', '/borrar-cuenta.html', '/web/', '/tania/', '/privacidad.html', '/terminos.html']) {
     const b = navegador({ ruta, tcf: FUERA, guardado: PERMISO_FUERA }).corre(anunciosEncendido);
     assert.equal(b.ctx.vdaAnuncios.estado, 'pagina-sin-publicidad', ruta);
     assert.equal(b.scripts.length, 0, ruta);
@@ -268,6 +268,33 @@ test('B01: fuera de Europa, la retirada manda aunque lo guardado siga diciendo �
   assert.equal(b.huecos[0].hidden, false, 'si vuelve a elegir publicidad, se pide otra vez');
 });
 
+test('«volver a elegir» en una página sin aviso (privacidad): en la siguiente con publicidad, en Europa, se abre el aviso y no hay anuncio ni medición hasta una respuesta nueva', () => {
+  // 1. En la página de privacidad (sin hueco ni aviso de Google), con un permiso guardado.
+  const priv = navegador({ ruta: '/privacidad.html', hueco: false, guardado: PERMISO_FUERA }).corre(metaEncendido);
+  priv.ctx.vdaMeta.olvida();
+  assert.equal(priv.almacen.get('vda_revocar_aviso'), '1');
+  assert.ok(priv.nodos.has('vda-cookies'), 'allí sale nuestra barra');
+  const guardado = Object.fromEntries(priv.almacen);
+  // 2. Siguiente página con publicidad, en Europa, con la respuesta vieja del aviso (tcloaded, todo sí).
+  const meta = navegador({ tcf: [datosTCF({ estado: 'tcloaded' })], modo: 1, guardado }).corre(metaEncendido);
+  assert.equal(meta.ctx.fbq, undefined, 'la respuesta vieja no vuelve a activar Meta');
+  assert.equal(meta.ctx.googlefc.callbackQueue.length, 1, 'se pide abrir el aviso de Google');
+  meta.emiteTCF(datosTCF({ estado: 'useractioncomplete' }));
+  assert.ok(typeof meta.ctx.fbq === 'function', 'una respuesta nueva sí vale');
+  assert.equal(meta.almacen.has('vda_revocar_aviso'), false, 'y la marca se quita');
+  const ads = navegador({ tcf: [datosTCF({ estado: 'tcloaded' })], guardado }).corre(anunciosEncendido);
+  assert.equal(ads.ctx.adsbygoogle.length, 0, 'sin anuncio con la respuesta vieja');
+  ads.emiteTCF(datosTCF({ estado: 'useractioncomplete' }));
+  assert.equal(ads.ctx.adsbygoogle.length, 1, 'con la respuesta nueva, sí');
+});
+
+test('la marca de «volver a elegir» no bloquea fuera de Europa: allí decide nuestra barra', () => {
+  const b = navegador({ tcf: FUERA, guardado: { ...PERMISO_FUERA, vda_revocar_aviso: '1' } }).corre(anunciosEncendido);
+  assert.equal(b.ctx.adsbygoogle.length, 1);
+  const m = navegador({ tcf: FUERA, guardado: { ...PERMISO_FUERA, vda_revocar_aviso: '1' } }).corre(metaEncendido);
+  assert.equal(m.almacen.has('vda_revocar_aviso'), false);
+});
+
 /* ── meta.js con publicidad ──────────────────────────────────────────── */
 
 test('B03: en Europa, una visita nueva con el mismo permiso guardado SÍ carga Meta y Google Ads', () => {
@@ -408,7 +435,7 @@ test('meta.js apagado ignora estados y claves que solo existen con publicidad', 
 
 /* ── Comprobaciones del repositorio ──────────────────────────────────── */
 
-const CON_PUBLICIDAD = ['index.html', 'privacidad.html', 'terminos.html', 'sinastria/index.html', 'revolucion/index.html',
+const CON_PUBLICIDAD = ['index.html', 'sinastria/index.html', 'revolucion/index.html',
   'calendario-2027/index.html', 'yule/index.html', 'rituales/yule/index.html', 'rituales/samhain/index.html',
   'vision-board/index.html'];
 

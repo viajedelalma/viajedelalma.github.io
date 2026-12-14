@@ -52,12 +52,14 @@
   var VIDA_PERMISO_MS = 730 * 24 * 3600 * 1000; // como meta.js: a los 24 meses el permiso caduca
 
   /* Rutas que nunca llevan publicidad: sin contenido o fin de recorrido
-     (Google no la admite), con formularios de datos personales o correo
-     (lo dice nuestra política de privacidad) o con un código en la página. */
+     (Google no la admite), páginas legales (privacidad y términos: Aina lo
+     recomendó y Gemma dijo sí el 14-dic 16:27), con formularios de datos
+     personales o correo (lo dice nuestra política de privacidad) o con un
+     código en la página. */
   var NUNCA = [
     /\/gracias(\.html|\/|-)/, /\/pedido\.html$/, /^\/mi-espacio\//, /^\/resumen\//,
     /^\/regalo\//, /^\/carta\//, /^\/app\//, /^\/calendario-ilustrado\//, /^\/samhain\//,
-    /^\/voluntarias\//, /^\/borrar-cuenta/, /^\/r\//, /^\/fb\//, /\/descarga-/,
+    /^\/voluntarias\//, /^\/borrar-cuenta/, /^\/privacidad/, /^\/terminos/, /^\/r\//, /^\/fb\//, /\/descarga-/,
     /^\/web\//, /^\/web-prueba\//, /^\/404/, /^\/tania\//
   ];
 
@@ -77,7 +79,10 @@
   var huecos = [];
   var pedidos = false;
   var region = null;      // null = sin saber; 'europa' (aviso de Google) · 'fuera' · 'sin-aviso'
-  var retirado = false;   // retirada explícita en esta visita: manda sobre lo guardado y sobre avisos viejos
+  var retirado = false;   // retirada explícita: manda sobre lo guardado y sobre avisos viejos
+  // «Volver a elegir» en una página sin aviso de Google (p. ej. privacidad) deja esta marca:
+  // hasta una respuesta NUEVA al aviso de Google no hay anuncios.
+  try { if (localStorage.getItem('vda_revocar_aviso') === '1') retirado = true; } catch (e) {}
   var publiEnMemoria = null; // la última decisión de nuestra barra en esta visita ('si' | 'no' | null)
 
   function marca(estado) { window.vdaAnuncios.estado = estado; }
@@ -205,6 +210,9 @@
   /* Fuera de Europa: solo con el permiso de publicidad de nuestra barra. */
   function fueraDeEuropa() {
     region = 'fuera';
+    // La marca de «volver a elegir» es para el aviso de Google; fuera de Europa
+    // la retirada ya borró el permiso de nuestra barra.
+    retirado = false;
     if (permisoPropio()) pide(); else marca('sin-permiso');
   }
 

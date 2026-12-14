@@ -61,6 +61,7 @@
   const CLAVE_PUBLI = 'vda_publicidad';     // 'si' | 'no': publicidad de la web fuera de Europa (solo con CON_ANUNCIOS)
   const CLAVE_FECHA = 'vda_cookies_fecha';  // cuándo eligió la medición (solo con CON_ANUNCIOS)
   const CLAVE_FECHA_PUBLI = 'vda_publicidad_fecha'; // cuándo eligió la publicidad EN NUESTRA BARRA (solo con CON_ANUNCIOS)
+  const CLAVE_REVOCAR = 'vda_revocar_aviso';  // '1': «volver a elegir» sin aviso de Google en la página; se abre en la siguiente con publicidad
   const VIDA_PERMISO_MS = 730 * 24 * 3600 * 1000; // la AEPD recomienda volver a preguntar como mucho a los 24 meses
   const ESPERA_AVISO_MS = 4000;        // igual que anuncios.js
   const TCF_GOOGLE = 755;              // Google Advertising Products en la lista de IAB
@@ -95,7 +96,10 @@
   let googleCargado = false;
   let vigilante = null; // ResizeObserver que mantiene el hueco al alto de la barra
   let avisoGoogle = false; // true cuando el aviso certificado de Google (TCF) manda en esta página
-  let retirado = false;    // «volver a elegir» en esta visita: no vale ninguna respuesta vieja del aviso
+  let retirado = false;    // «volver a elegir»: no vale ninguna respuesta vieja del aviso
+  let revocarPendiente = false;
+  if (CON_ANUNCIOS) { try { revocarPendiente = localStorage.getItem(CLAVE_REVOCAR) === '1'; } catch (e) {} }
+  if (revocarPendiente) retirado = true;
 
   function permiteGoogle() { return (estado === 'si' || estado === 'google') && version === VERSION; }
   function permiteMeta() { return estado === 'si' || estado === 'meta'; }
@@ -268,6 +272,8 @@
       if (CON_ANUNCIOS) { retirado = true; ultimoAviso = null; }
       avisaAnuncios(true);
       if (avisoGoogle && abreAvisoGoogle()) return;
+      // Sin aviso de Google en esta página (privacidad, pedidos): se abrirá en la siguiente que lo tenga.
+      if (CON_ANUNCIOS) { try { localStorage.setItem(CLAVE_REVOCAR, '1'); } catch (e) {} }
       pintaBarra();
     },
   };
@@ -353,6 +359,11 @@
     if (google) cargaGoogle();
     if (cambia) avisaAnuncios();
   }
+  function quitaMarcaRevocar() {
+    if (!revocarPendiente) return;
+    revocarPendiente = false;
+    try { localStorage.removeItem(CLAVE_REVOCAR); } catch (e) {}
+  }
   function abreAvisoGoogle() {
     try {
       window.googlefc = window.googlefc || {};
@@ -371,13 +382,16 @@
       if (typeof window.__tcfapi === 'function') {
         window.__tcfapi('addEventListener', 2, function (datos, ok) {
           if (!ok || !datos) return;
-          if (datos.gdprApplies === false) { fuera(); return; }
+          if (datos.gdprApplies === false) { quitaMarcaRevocar(); fuera(); return; }
           if (datos.gdprApplies !== true) return;
+          const primera = !avisoGoogle;
           resuelto = true; avisoGoogle = true;
           quitaBarra();
+          // «Volver a elegir» pendiente de otra página: se abre aquí el aviso de Google, una vez.
+          if (primera && revocarPendiente) abreAvisoGoogle();
           // Tras «volver a elegir», solo vale una respuesta NUEVA (useractioncomplete).
           if (retirado && datos.eventStatus !== 'useractioncomplete') return;
-          if (datos.eventStatus === 'useractioncomplete') retirado = false;
+          if (datos.eventStatus === 'useractioncomplete') { retirado = false; quitaMarcaRevocar(); }
           if (datos.eventStatus === 'tcloaded' || datos.eventStatus === 'useractioncomplete') aplicaAvisoGoogle(datos);
         });
         return;
@@ -456,7 +470,7 @@
         : '') +
       '</style>' +
       (CON_ANUNCIOS
-        // Texto con publicidad: PENDIENTE DEL «SÍ» DE GEMMA a la versión tras la revisión de Aina (lun 14-dic-2026).
+        // Texto con publicidad: aprobado por Gemma (lun 14-dic-2026, 16:27), versión tras la revisión de Aina.
         ? '<div class="in"><p>Usamos cookies de Meta y Google para medir los anuncios y las compras, ' +
           'y de Google para mostrar publicidad no personalizada en la web. Sin ellas la web funciona igual y no verás publicidad. ' +
           '<a href="/privacidad.html#cookies">Más información</a>.</p>' +
