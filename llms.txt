@@ -1,13 +1,13 @@
 # Viaje del Alma
 
-> App y web de práctica espiritual en español. El jardín de tu alma, un ritual diario interactivo y gratis guiado por la Luna, con tarot, oráculo, horóscopo, meditación y diario. En la web, informes de astrología personalizados en PDF, calendarios lunares y guías de la Rueda del Año. Para España y Latinoamérica, con ediciones para el hemisferio norte y el sur.
+> App y web de práctica espiritual en español. En Android, El jardín de tu alma, un ritual diario interactivo y gratis; además, ritual diario guiado por la Luna, con tarot, oráculo, horóscopo, meditación y diario. En la web, informes de astrología personalizados en PDF, calendarios lunares y guías de la Rueda del Año. Para España y Latinoamérica, con ediciones para el hemisferio norte y el sur.
 
 No hace falta ser bruja ni saber de astrología. La app se inspira en la Wicca y en las tradiciones celtas.
 
 ## La app
 - Android, gratis en Google Play: https://play.google.com/store/apps/details?id=com.viajedelalma.app
 - iPhone y ordenador: la misma app desde el navegador, con la misma cuenta y sin descargar nada: https://viajedelalma.app/web/
-- Gratis: El jardín de tu alma, el ritual diario interactivo (eliges intención y símbolo, enciendes tres velas y te llevas un descubrimiento; 42 prácticas).
+- Gratis en la app de Android: El jardín de tu alma, el ritual diario interactivo (un símbolo, tres velas que se encienden una a una y un descubrimiento para tu jardín; 42 prácticas, una al día).
 - Premium: 4,99 € al mes. En Android también 49,99 € al año, con siete días de prueba gratis.
 - Qué incluye: https://viajedelalma.app/app/
 
