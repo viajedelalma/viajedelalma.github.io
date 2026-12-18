@@ -66,8 +66,8 @@ test('artículo indexable, metadatos completos y solo Article/BreadcrumbList', (
   for (const field of ['headline', 'datePublished', 'dateModified', 'image']) assert.ok(article[field]);
   assert.equal(article.author.name, 'Viaje del Alma');
   assert.equal(article.publisher.name, 'Viaje del Alma');
-  assert.deepEqual(data[1].itemListElement.map(x => x.name), ['Inicio', 'Rituales', 'Yule']);
-  assert.equal(data[1].itemListElement[1].item, 'https://viajedelalma.app/#rituales');
+  assert.deepEqual(data[1].itemListElement.map(x => x.name), ['Inicio', 'Biblioteca', 'Yule']);
+  assert.equal(data[1].itemListElement[1].item, 'https://viajedelalma.app/rituales/');
   assert.ok(read('index.html').includes('id="rituales"'));
   for (const url of article.image) assert.ok(fs.existsSync(path.join(root, new URL(url).pathname)));
 });
