@@ -1,0 +1,65 @@
+/* Estilos de la Biblioteca (/rituales/), Sobre (/sobre/) y Contacto (/contacto/).
+   Mismos colores, letras y medidas que los artículos de /rituales/ (Yule y Samhain). */
+:root{
+  --noche:#0B0818; --noche-2:#14102A; --noche-3:#1C1636;
+  --violeta:#7B6BAB; --oro:#C9A84C; --oro-claro:#E8D9A0;
+  --texto:#EDE7DC; --tenue:#A99CCB; --linea:rgba(201,168,76,.22);
+  --display:'Cormorant Garamond','Iowan Old Style',Georgia,serif;
+  --cuerpo:'Karla','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noche);color:var(--texto);font-family:var(--cuerpo);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.envoltura{max-width:660px;margin:0 auto;padding:36px 20px 70px}
+.marca{font-size:.72rem;letter-spacing:.34em;color:var(--oro);text-transform:uppercase;margin-bottom:26px}
+.marca a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.marca img{border-radius:50%;border:1px solid var(--oro)}
+h1{font-family:var(--display);font-weight:300;font-size:clamp(2.2rem,7.5vw,3.2rem);line-height:1.05;margin:0 0 14px}
+h2{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.2;margin:46px 0 12px;color:var(--oro-claro)}
+p{margin:0 0 14px}
+a{color:var(--oro-claro);text-underline-offset:3px}
+a:focus-visible{outline:2px solid #3C9AC4;outline-offset:4px}
+.entradilla{color:var(--tenue);font-size:1.08rem;max-width:56ch}
+.migas{font-size:.8rem;color:var(--tenue);margin-bottom:24px}
+.migas ol{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.migas li+li::before{content:'›';margin-right:6px;color:var(--oro)}
+.lista{padding-left:1.2em;margin:12px 0 0}
+.lista li{margin-bottom:12px;color:var(--tenue)}
+.lista li::marker{color:var(--oro)}
+.lista b{color:var(--texto);font-weight:500}
+.aviso{font-size:.92rem;color:var(--tenue);border-left:2px solid var(--oro);padding-left:12px}
+.boton{display:inline-block;max-width:100%;margin-top:6px;padding:15px 26px;border-radius:999px;background:linear-gradient(135deg,var(--oro-claro),var(--oro));color:#1a1408;font-weight:700;letter-spacing:.07em;font-size:.9rem;text-decoration:none;white-space:normal;word-break:break-word}
+.caja{margin:30px 0 0;padding:24px 22px;border:1px solid var(--linea);border-radius:2px;background:linear-gradient(180deg,var(--noche-2),rgba(20,16,42,.55));text-align:center}
+.caja p{color:var(--tenue)}
+/* Tarjetas de artículos */
+.tarjetas{display:grid;gap:14px;margin-top:18px}
+.tarjeta{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border:1px solid var(--linea);border-radius:4px;background:linear-gradient(168deg,var(--noche-2),rgba(20,16,42,.55));text-decoration:none;color:var(--texto)}
+.tarjeta:hover{border-color:var(--oro);box-shadow:0 0 24px rgba(196,154,60,.14)}
+.tarjeta:focus-visible{outline:3px solid #3C9AC4;outline-offset:4px}
+.tarjeta img{width:96px;height:96px;object-fit:cover;border-radius:3px}
+.tarjeta .etq{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--oro)}
+.tarjeta h3{font-family:var(--display);font-weight:500;font-size:1.3rem;line-height:1.25;color:var(--oro-claro);margin:4px 0 6px}
+.tarjeta p{font-size:.92rem;color:var(--tenue);margin:0 0 6px}
+.tarjeta .leer{font-family:var(--display);color:var(--oro-claro)}
+/* Tabla de la Rueda del Año */
+.tabla-rueda{width:100%;border-collapse:collapse;margin:16px 0 10px;font-size:.95rem}
+.tabla-rueda caption{text-align:left;color:var(--tenue);font-size:.85rem;margin-bottom:8px}
+.tabla-rueda th,.tabla-rueda td{padding:10px 8px;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}
+.tabla-rueda thead th{color:var(--oro);font-weight:500;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+.tabla-rueda tbody th{font-weight:500;color:var(--texto)}
+.tabla-rueda tbody th small{display:block;color:var(--tenue);font-weight:400;font-size:.8rem}
+.tabla-rueda td{color:var(--tenue)}
+.correo{font-size:1.15rem;word-break:break-all}
+.redes{text-align:center;margin:34px auto 22px;max-width:520px}
+.redes p{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px}
+.redes .titulo{display:block;margin:0 0 10px;font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:var(--oro)}
+.redes a{text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.pie{margin-top:20px;font-size:.8rem;color:var(--tenue);text-align:center}
+.pie a{color:var(--tenue)}
+@media (min-width:640px){
+  .tarjetas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tarjeta{grid-template-columns:120px minmax(0,1fr);padding:20px;gap:20px}
+  .tarjeta img{width:120px;height:120px}
+}
+@media screen and (min-width:1024px){
+  body[data-vda-page]>.envoltura{max-width:860px}
+}
