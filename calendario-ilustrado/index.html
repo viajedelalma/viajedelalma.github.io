@@ -204,7 +204,7 @@ details p{margin:10px 0 0;color:var(--tenue);font-size:.95rem}
       if (r.ok || r.status === 409) {
         cuenta('cil-correo-ok');
         try { window.vdaMeta && vdaMeta.track('Lead', { content_name: 'calendario ilustrado 2027' }); } catch (e) {}
-        av.textContent = 'Tu calendario ya está aquí abajo. Si quieres recibir las lunas por correo, confirma en el mensaje que te acabo de mandar (mira también en Promociones).';
+        av.textContent = 'Tu calendario ya está aquí abajo. Si quieres recibir las lunas por correo, confirma en el mensaje que te llegará en unos minutos (mira también en Promociones). Si ya estabas en la lista, no tienes que hacer nada.';
         document.getElementById('descarga').style.display = 'block';
         inp.value = '';
       } else { av.textContent = 'No hemos podido guardarlo. Prueba otra vez o escribe a viajedelalma.app@gmail.com.'; btn.disabled = false; }

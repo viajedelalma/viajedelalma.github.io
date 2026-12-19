@@ -276,7 +276,9 @@ display:grid;gap:13px;font-size:1.05rem;color:var(--niebla)}
       // descarta el repetido por eventID (= session_id).
       try { mideCompra(sesion); } catch (e) {}
     } else {
-      cuenta('lista-alta');
+      // 19-dic-2026: con la doble confirmación, llegar aquí es pedir el alta, no estar dentro.
+      // Las altas confirmadas se cuentan en el servidor (lista_correo), no en la página.
+      cuenta('lista-solicitud');
       try { window.vdaMeta && vdaMeta.track('Lead', { content_name: 'lista de correo' }); } catch (e) {}
     }
   });
@@ -304,7 +306,7 @@ display:grid;gap:13px;font-size:1.05rem;color:var(--niebla)}
 <!-- 19-dic-2026: doble confirmación de la lista. Quien llega de /app/ aún no está dentro:
      tiene que pulsar el botón del correo. Quien viene de pagar ve otro titular (lo pone el script). -->
 <h1 id="titular">¡Casi está!</h1>
-<p class="sub" id="sub">Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).</p>
+<p class="sub" id="sub">Si no estabas ya en la lista, en unos minutos te llega un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).</p>
 
 <!-- Solo con ?producto= en la URL: quien viene de pagar. Oculto por defecto,
      así que para quien se apunta a la lista esta página no cambia nada. -->

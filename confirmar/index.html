@@ -14,10 +14,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
 <script>
-  // Doble confirmación de la lista de correo (19-dic-2026). Se guarda el código en
-  // memoria y se borra de la dirección antes de nada más.
+  // Doble confirmación de la lista de correo (19-dic-2026). El código llega detrás de
+  // «#» (esa parte no se manda al servidor de la web): se guarda en memoria y se borra
+  // de la dirección antes de nada más.
   window.__vdaCodigo = '';
-  try { window.__vdaCodigo = new URLSearchParams(location.search).get('c') || ''; } catch (e) {}
+  try { window.__vdaCodigo = new URLSearchParams(location.hash.replace(/^#/, '')).get('c') || ''; } catch (e) {}
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
 </script>
 <style>
@@ -59,14 +60,29 @@ p.sub{color:var(--niebla);font-size:1.12rem;max-width:30em;margin:0 auto}
 a{color:var(--oro-claro);text-decoration:none;border-bottom:1px solid var(--linea)}
 a:hover{border-bottom-color:var(--oro)}
 .volver{margin-top:34px;font-size:1rem}
+.boton{
+display:inline-block;margin-top:26px;cursor:pointer;
+background:linear-gradient(180deg,var(--oro-claro),var(--oro));
+color:#0A0716;border:0;border-radius:2px;
+font-family:var(--display);font-size:.88rem;letter-spacing:.22em;
+text-transform:uppercase;font-weight:600;padding:16px 30px;min-height:48px;
+box-shadow:0 0 24px rgba(196,154,60,.28);
+}
+.boton[disabled]{opacity:.6;cursor:default}
+[hidden]{display:none !important}
+.letra-chica{font-size:1rem;color:var(--tenue);margin-top:22px}
 </style>
 </head>
 <body data-vda-page="confirmar">
 <div class="cielo" id="cielo" aria-hidden="true"></div>
 <main>
 <img class="logo" src="/logo.png" alt="Viaje del Alma" width="92" height="92">
-<h1 id="titular" aria-live="polite">Un momento…</h1>
-<p class="sub" id="sub" aria-live="polite"></p>
+<h1 id="titular" aria-live="polite">Confirma tu correo</h1>
+<p class="sub" id="sub" aria-live="polite">Pulsa el botón y empiezo a escribirte con las lunas, los sabbats, las novedades y, de vez en cuando, alguna oferta de Viaje del Alma.</p>
+<!-- La suscripción solo se confirma al pulsar (Aina, REV-1912-LISTA 3): los programas que
+     revisan los enlaces de los correos pueden abrir la página, pero no pulsan el botón. -->
+<button type="button" class="boton" id="confirmar" hidden>Sí, quiero recibirlos</button>
+<p class="letra-chica" id="no-fui" hidden>¿No lo has pedido tú? Cierra esta página: no te escribiré.</p>
 <p class="volver"><a href="/">← Volver a Viaje del Alma</a></p>
 <noscript><p class="sub">Para confirmar tu correo hace falta que el navegador tenga JavaScript activado.</p></noscript>
 </main>
@@ -74,33 +90,43 @@ a:hover{border-bottom-color:var(--oro)}
 (function confirma() {
   var FUNCION = 'https://orxyhxehapqmjwmqmqgv.supabase.co/functions/v1/confirma-lista';
   // Textos: claude/ViajeDelAlma_ListaCorreo_DobleConfirmacion_Diseno_19Diciembre2026.md
-  // («ok» y «caducado», del diseño; «ya» y «error», propuestos: esperan el sí de Gemma).
+  // y supabase/lista_confirmacion/textos/dc1-2026-12-19.md del motor (versión archivada).
   var TEXTOS = {
-    ok: ['¡Listo, ya estás dentro!', 'En unos minutos te llega el correo con tu regalo.'],
+    ok: ['¡Listo, ya estás dentro!', 'En unos minutos te llega un correo de bienvenida.'],
+    okRegalo: ['¡Listo, ya estás dentro!', 'En unos minutos te llega el correo con tu regalo.'],
     ya: ['¡Listo, ya estás dentro!', ''],
     caducado: ['Este enlace ya no sirve.', 'Vuelve a dejar tu correo en viajedelalma.app y te mando otro.'],
-    error: ['Algo ha fallado.', 'Vuelve a pulsar el botón del correo dentro de un rato.']
+    error: ['Algo ha fallado.', 'Vuelve a pulsar el botón dentro de un rato.']
   };
   var h = document.getElementById('titular'), p = document.getElementById('sub');
-  function pon(estado) {
-    var t = TEXTOS[estado] || TEXTOS.caducado;   // «no» (código que no existe) dice lo mismo que «caducado»
+  var boton = document.getElementById('confirmar'), noFui = document.getElementById('no-fui');
+  function pon(clave) {
+    var t = TEXTOS[clave] || TEXTOS.caducado;   // «no» (código que no existe) dice lo mismo que «caducado»
     h.textContent = t[0];
     p.textContent = t[1];
+    noFui.hidden = true;
+    boton.hidden = clave !== 'error';
+    boton.disabled = false;
   }
   var c = window.__vdaCodigo;
   if (!/^[A-Za-z0-9_-]{43}$/.test(c)) { pon('no'); return; }
-  // text/plain para que el navegador no tenga que preguntar antes (sin «preflight»).
-  fetch(FUNCION, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ modo: 'confirmar', c: c }),
-    referrerPolicy: 'no-referrer',
-    cache: 'no-store'
-  }).then(function (r) {
-    return r.json().catch(function () { return {}; }).then(function (d) {
-      pon(r.ok && d && typeof d.estado === 'string' ? d.estado : 'error');
-    });
-  }).catch(function () { pon('error'); });
+  boton.hidden = false; noFui.hidden = false;
+  boton.addEventListener('click', function () {
+    boton.disabled = true;
+    // text/plain para que el navegador no tenga que preguntar antes (sin «preflight»).
+    fetch(FUNCION, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ modo: 'confirmar', c: c }),
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        var e = r.ok && d && typeof d.estado === 'string' ? d.estado : 'error';
+        pon(e === 'ok' && d.regalo === true ? 'okRegalo' : e);
+      });
+    }).catch(function () { pon('error'); });
+  });
 })();
 
 (function estrellas(){

@@ -1322,13 +1322,13 @@ const CASILLA = (() => {
   const ahora = Date.now();
   if (ahora >= Date.parse('2027-05-01T00:00:00+02:00')) {
     return { rol: 'Déjame tu correo y te escribo de vez en cuando, con calma.', boton: 'Avísame',
-             ok: '¡Casi está! Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).', letra: 'Pocos correos y con calma; te borras cuando quieras.' };
+             ok: '¡Casi está! Si no estabas ya en la lista, en unos minutos te llega un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).', letra: 'Pocos correos y con calma; te borras cuando quieras.' };
   }
   const rol = ahora >= Date.parse('2027-01-01T00:00:00+01:00')
     ? 'Llévate gratis el Calendario Lunar de enero a abril de 2027, con las fases y un ritual sencillo para cada luna.'
     : 'Llévate gratis el Calendario Lunar: otoño e invierno de 2026 y enero–abril de 2027, con un ritual sencillo para cada luna.';
   return { rol, boton: 'Quiero mi calendario',
-           ok: '¡Casi está! Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).',
+           ok: '¡Casi está! Si no estabas ya en la lista, en unos minutos te llega un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).',
            letra: 'Después, pocos correos con las lunas, los sabbats y las novedades de Viaje del Alma. Te borras cuando quieras.' };
 })();
 (() => {

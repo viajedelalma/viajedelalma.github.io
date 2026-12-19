@@ -256,6 +256,8 @@ body.cerrada .fase-cerrada{display:block}
     pinta(); setInterval(pinta, 1000);
   })();
   // Lista de espera: misma tabla que /app/ (lista_correo), con origen 'samhain'
+  // 19-dic-2026: ya no se enseña (solo antes del lanzamiento del 1-oct-2026) y, con la doble
+  // confirmación encendida, la base no guarda el origen 'samhain'. Se puede quitar en otra limpieza.
   (function espera() {
     var btn = document.getElementById('apuntar'), inp = document.getElementById('email'), av = document.getElementById('aviso-f');
     if (!btn) return;
@@ -324,7 +326,7 @@ body.cerrada .fase-cerrada{display:block}
           if (r.ok || r.status === 409) {
             cuenta('sh-yule-ok');
             try { window.vdaMeta && vdaMeta.track('Lead', { content_name: 'lista yule desde samhain' }); } catch (e) {}
-            av.textContent = '¡Casi está! Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).';
+            av.textContent = '¡Casi está! Si no estabas ya en la lista, en unos minutos te llega un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).';
             inp.value = '';
           } else { av.textContent = 'No he podido guardarlo. Prueba otra vez o escribe a viajedelalma.app@gmail.com.'; btn.disabled = false; }
         }).catch(function () { av.textContent = 'Se ha cortado la conexión. Prueba otra vez.'; btn.disabled = false; });
