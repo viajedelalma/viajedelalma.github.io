@@ -406,7 +406,7 @@ headers:{
 "Prefer": "return=minimal"
 },
 // Casilla trampa (19-dic-2026): solo la rellenan los robots; si llega, la base no guarda nada.
-body: JSON.stringify(Object.assign({ email, origen: "web" }, document.getElementById("trampa").value.trim() ? { trampa: document.getElementById("trampa").value.trim() } : {}))
+body: JSON.stringify(Object.assign({ email, origen: "web", pagina: "app" }, document.getElementById("trampa").value.trim() ? { trampa: document.getElementById("trampa").value.trim() } : {}))
 });
 if (r.ok || r.status === 409){
 location.href = "/gracias.html";

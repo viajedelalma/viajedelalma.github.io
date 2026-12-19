@@ -1350,7 +1350,7 @@ async function apuntar(e) {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       // Casilla trampa (19-dic-2026): solo la rellenan los robots; si llega, la base no guarda nada.
-      body: JSON.stringify(Object.assign({ email, origen: 'cartanatal' }, $('f-trampa').value.trim() ? { trampa: $('f-trampa').value.trim() } : {})),
+      body: JSON.stringify(Object.assign({ email, origen: 'cartanatal', pagina: 'carta' }, $('f-trampa').value.trim() ? { trampa: $('f-trampa').value.trim() } : {})),
     });
     if (r.ok || r.status === 409) { cuenta('correo-cartanatal'); decir(CASILLA.ok, 'ok'); input.value = ''; }
     else { decir('No he podido guardarlo. Prueba otra vez o escríbeme a @viajedelalma.app en Instagram.', 'err'); btn.disabled = false; }

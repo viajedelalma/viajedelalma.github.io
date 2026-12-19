@@ -199,7 +199,7 @@ details p{margin:10px 0 0;color:var(--tenue);font-size:.95rem}
       method: 'POST',
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       // Casilla trampa (19-dic-2026): solo la rellenan los robots; si llega, la base no guarda nada.
-      body: JSON.stringify(Object.assign({ email: email, origen: 'calilustrado' }, document.getElementById('trampa').value.trim() ? { trampa: document.getElementById('trampa').value.trim() } : {}))
+      body: JSON.stringify(Object.assign({ email: email, origen: 'calilustrado', pagina: 'calendario-ilustrado' }, document.getElementById('trampa').value.trim() ? { trampa: document.getElementById('trampa').value.trim() } : {}))
     }).then(function (r) {
       if (r.ok || r.status === 409) {
         cuenta('cil-correo-ok');
