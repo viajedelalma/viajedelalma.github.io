@@ -149,6 +149,7 @@ body.cerrada .fase-cerrada{display:block}
       <p class="lead-oferta"><b>Apúntate a la de Yule</b>, el solsticio de invierno. Te escribimos con calma, con las lunas y los sabbats, y te avisamos cuando salga su guía.</p>
       <div class="form">
         <input type="email" id="email-yule" placeholder="Tu correo" autocomplete="email" inputmode="email" aria-label="Tu correo">
+        <input type="text" id="trampa-yule" name="vda_extra" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <button class="boton" id="apuntar-yule" type="button">Apuntarme</button>
       </div>
       <p class="aviso-f" id="aviso-yule"></p>
@@ -317,12 +318,13 @@ body.cerrada .fase-cerrada{display:block}
         fetch(URL_SB + '/rest/v1/lista_correo', {
           method: 'POST',
           headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ email: email, origen: 'web' })
+          // Casilla trampa (19-dic-2026): solo la rellenan los robots; si llega, la base no guarda nada.
+          body: JSON.stringify(Object.assign({ email: email, origen: 'web' }, document.getElementById('trampa-yule').value.trim() ? { trampa: document.getElementById('trampa-yule').value.trim() } : {}))
         }).then(function (r) {
           if (r.ok || r.status === 409) {
             cuenta('sh-yule-ok');
             try { window.vdaMeta && vdaMeta.track('Lead', { content_name: 'lista yule desde samhain' }); } catch (e) {}
-            av.textContent = '¡Dentro! En unos minutos te llega un correo de bienvenida. Mira también en «Promociones» por si acaso.';
+            av.textContent = '¡Casi está! Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).';
             inp.value = '';
           } else { av.textContent = 'No he podido guardarlo. Prueba otra vez o escribe a viajedelalma.app@gmail.com.'; btn.disabled = false; }
         }).catch(function () { av.textContent = 'Se ha cortado la conexión. Prueba otra vez.'; btn.disabled = false; });

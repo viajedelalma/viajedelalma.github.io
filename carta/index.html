@@ -391,6 +391,7 @@ h2{font-family:var(--titulo);font-weight:400;letter-spacing:.05em;color:var(--or
         <label for="f-correo" class="rol-correo" id="rol-correo">Llévate gratis el Calendario Lunar: otoño e invierno de 2026 y enero–abril de 2027, con un ritual sencillo para cada luna.</label>
         <div class="fila-correo">
           <input id="f-correo" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com" required>
+          <input type="text" id="f-trampa" name="vda_extra" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <button class="boton-b lleno" type="submit" id="btn-correo">Quiero mi calendario</button>
         </div>
         <p class="aviso-correo" id="aviso-correo" aria-live="polite"></p>
@@ -1321,13 +1322,13 @@ const CASILLA = (() => {
   const ahora = Date.now();
   if (ahora >= Date.parse('2027-05-01T00:00:00+02:00')) {
     return { rol: 'Déjame tu correo y te escribo de vez en cuando, con calma.', boton: 'Avísame',
-             ok: 'Apuntada. Te escribo con calma, sin agobiar.', letra: 'Pocos correos y con calma; te borras cuando quieras.' };
+             ok: '¡Casi está! Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).', letra: 'Pocos correos y con calma; te borras cuando quieras.' };
   }
   const rol = ahora >= Date.parse('2027-01-01T00:00:00+01:00')
     ? 'Llévate gratis el Calendario Lunar de enero a abril de 2027, con las fases y un ritual sencillo para cada luna.'
     : 'Llévate gratis el Calendario Lunar: otoño e invierno de 2026 y enero–abril de 2027, con un ritual sencillo para cada luna.';
   return { rol, boton: 'Quiero mi calendario',
-           ok: '¡Ya está! El Calendario Lunar va de camino a tu correo. Revisa también spam o promociones.',
+           ok: '¡Casi está! Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).',
            letra: 'Después, pocos correos con las lunas, los sabbats y las novedades de Viaje del Alma. Te borras cuando quieras.' };
 })();
 (() => {
@@ -1348,7 +1349,8 @@ async function apuntar(e) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${TABLA_CORREO}`, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ email, origen: 'cartanatal' }),
+      // Casilla trampa (19-dic-2026): solo la rellenan los robots; si llega, la base no guarda nada.
+      body: JSON.stringify(Object.assign({ email, origen: 'cartanatal' }, $('f-trampa').value.trim() ? { trampa: $('f-trampa').value.trim() } : {})),
     });
     if (r.ok || r.status === 409) { cuenta('correo-cartanatal'); decir(CASILLA.ok, 'ok'); input.value = ''; }
     else { decir('No he podido guardarlo. Prueba otra vez o escríbeme a @viajedelalma.app en Instagram.', 'err'); btn.disabled = false; }

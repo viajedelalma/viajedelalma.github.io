@@ -79,6 +79,7 @@ a{color:var(--oro-claro)}
     <p class="chica">En cada luna nueva y cada luna llena, un correo corto con su gesto del día. Sin prisa y sin ruido.</p>
     <div class="form">
       <input type="email" id="email" placeholder="Tu correo" autocomplete="email" inputmode="email" aria-label="Tu correo">
+      <input type="text" id="trampa" name="vda_extra" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <button class="boton" id="apuntar" type="button">Sí, escríbeme</button>
     </div>
     <p class="aviso-f" id="aviso-f" aria-live="polite"></p>
@@ -162,9 +163,10 @@ a{color:var(--oro-claro)}
     fetch(URL_SB + '/rest/v1/lista_correo', {
       method: 'POST',
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ email: email, origen: 'web' })
+      // Casilla trampa (19-dic-2026): solo la rellenan los robots; si llega, la base no guarda nada.
+      body: JSON.stringify(Object.assign({ email: email, origen: 'web' }, document.getElementById('trampa').value.trim() ? { trampa: document.getElementById('trampa').value.trim() } : {}))
     }).then(function (r) {
-      if (r.ok || r.status === 409) { cuenta('cal-compradora-lista'); av.textContent = '¡Dentro! Nos vemos en la próxima luna (mira también en «Promociones»).'; inp.value = ''; }
+      if (r.ok || r.status === 409) { cuenta('cal-compradora-lista'); av.textContent = '¡Casi está! Te acabo de mandar un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).'; inp.value = ''; }
       else { av.textContent = 'No hemos podido guardarlo. Prueba otra vez o escribe a viajedelalma.app@gmail.com.'; btn.disabled = false; }
     }).catch(function () { av.textContent = 'Se ha cortado la conexión. Prueba otra vez.'; btn.disabled = false; });
   });

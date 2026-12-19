@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmar tu correo — Viaje del Alma</title>
+<meta name="robots" content="noindex, nofollow">
+<!-- El código del enlace no debe salir de esta página: ni en la dirección que ven
+     otras webs al pulsar un enlace, ni en la analítica (esta página no lleva ninguna). -->
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#080614">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<script>
+  // Doble confirmación de la lista de correo (19-dic-2026). Se guarda el código en
+  // memoria y se borra de la dirección antes de nada más.
+  window.__vdaCodigo = '';
+  try { window.__vdaCodigo = new URLSearchParams(location.search).get('c') || ''; } catch (e) {}
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+</script>
+<style>
+:root{
+--noche:#080614; --noche-2:#0E0A20; --noche-3:#160F2E;
+--oro:#C49A3C; --oro-claro:#E8CE8C;
+--violeta-niebla:rgba(107,78,158,.32);
+--niebla:#D6CFE6; --tenue:#978DB4; --linea:rgba(196,154,60,.28);
+--serif:"Cormorant Garamond",Georgia,serif;
+--display:"Cinzel",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:17.5px}
+body{
+background:var(--noche);color:var(--niebla);font-family:var(--serif);
+font-size:23px;line-height:1.7;font-weight:300;
+-webkit-font-smoothing:antialiased;overflow-x:hidden;
+min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+text-align:center;padding:40px 26px;
+}
+.cielo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.cielo::before{content:"";position:absolute;inset:0;background:
+radial-gradient(ellipse 75% 55% at 50% -8%,var(--violeta-niebla),transparent 68%),
+radial-gradient(ellipse 55% 40% at 88% 84%,rgba(196,154,60,.08),transparent 70%);}
+.estrella{position:absolute;border-radius:50%;background:#EFE6CE}
+@media (prefers-reduced-motion:no-preference){
+.estrella{animation:titilar var(--t,4s) ease-in-out var(--d,0s) infinite}
+@keyframes titilar{0%,100%{opacity:var(--o,.5)}50%{opacity:.08}}
+}
+main{position:relative;z-index:1;max-width:620px}
+.logo{display:block;margin:0 auto 20px;width:92px;height:92px;border-radius:24%;box-shadow:0 0 34px rgba(232,206,140,.28)}
+h1{
+font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,5.6vw,2rem);
+letter-spacing:.1em;margin:26px 0 14px;
+background:linear-gradient(180deg,#F8F3E4 20%,var(--oro-claro) 85%);
+-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+p.sub{color:var(--niebla);font-size:1.12rem;max-width:30em;margin:0 auto}
+a{color:var(--oro-claro);text-decoration:none;border-bottom:1px solid var(--linea)}
+a:hover{border-bottom-color:var(--oro)}
+.volver{margin-top:34px;font-size:1rem}
+</style>
+</head>
+<body data-vda-page="confirmar">
+<div class="cielo" id="cielo" aria-hidden="true"></div>
+<main>
+<img class="logo" src="/logo.png" alt="Viaje del Alma" width="92" height="92">
+<h1 id="titular" aria-live="polite">Un momento…</h1>
+<p class="sub" id="sub" aria-live="polite"></p>
+<p class="volver"><a href="/">← Volver a Viaje del Alma</a></p>
+<noscript><p class="sub">Para confirmar tu correo hace falta que el navegador tenga JavaScript activado.</p></noscript>
+</main>
+<script>
+(function confirma() {
+  var FUNCION = 'https://orxyhxehapqmjwmqmqgv.supabase.co/functions/v1/confirma-lista';
+  // Textos: claude/ViajeDelAlma_ListaCorreo_DobleConfirmacion_Diseno_19Diciembre2026.md
+  // («ok» y «caducado», del diseño; «ya» y «error», propuestos: esperan el sí de Gemma).
+  var TEXTOS = {
+    ok: ['¡Listo, ya estás dentro!', 'En unos minutos te llega el correo con tu regalo.'],
+    ya: ['¡Listo, ya estás dentro!', ''],
+    caducado: ['Este enlace ya no sirve.', 'Vuelve a dejar tu correo en viajedelalma.app y te mando otro.'],
+    error: ['Algo ha fallado.', 'Vuelve a pulsar el botón del correo dentro de un rato.']
+  };
+  var h = document.getElementById('titular'), p = document.getElementById('sub');
+  function pon(estado) {
+    var t = TEXTOS[estado] || TEXTOS.caducado;   // «no» (código que no existe) dice lo mismo que «caducado»
+    h.textContent = t[0];
+    p.textContent = t[1];
+  }
+  var c = window.__vdaCodigo;
+  if (!/^[A-Za-z0-9_-]{43}$/.test(c)) { pon('no'); return; }
+  // text/plain para que el navegador no tenga que preguntar antes (sin «preflight»).
+  fetch(FUNCION, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ modo: 'confirmar', c: c }),
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store'
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (d) {
+      pon(r.ok && d && typeof d.estado === 'string' ? d.estado : 'error');
+    });
+  }).catch(function () { pon('error'); });
+})();
+
+(function estrellas(){
+var cielo = document.getElementById("cielo");
+var n = Math.min(90, Math.floor(innerWidth / 12));
+for (var i = 0; i < n; i++){
+var s = document.createElement("span");
+s.className = "estrella";
+var t = Math.random();
+var d = t < .82 ? 1 : t < .96 ? 1.6 : 2.2;
+s.style.width = s.style.height = d + "px";
+s.style.left = (Math.random() * 100) + "%";
+s.style.top = (Math.random() * 100) + "%";
+s.style.setProperty("--o", (.25 + Math.random() * .5).toFixed(2));
+s.style.setProperty("--t", (3 + Math.random() * 5).toFixed(1) + "s");
+s.style.setProperty("--d", (Math.random() * 6).toFixed(1) + "s");
+cielo.appendChild(s);
+}
+})();
+</script>
+</body>
+</html>
