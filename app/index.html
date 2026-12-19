@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Viaje del Alma, la app: tarot, luna y ritual diario gratis</title>
-<meta name="description" content="Tu planta y tu mineral de cada mes, tarot, luna, horóscopo y meditación. Y un ritual diario de tres minutos, gratis para siempre.">
+<title>Viaje del Alma: El jardín de tu alma, tarot y luna</title>
+<meta name="description" content="El jardín de tu alma: ritual interactivo gratis en Android, tarot, luna, horóscopo, plantas, minerales y meditación.">
 <link rel="canonical" href="https://viajedelalma.app/app/">
 <meta property="og:title" content="Viaje del Alma · Gratis en Google Play">
-<meta property="og:description" content="No hace falta ser bruja. Hacen falta tres minutos.">
+<meta property="og:description" content="Tu ritual diario, ahora interactivo: El jardín de tu alma, gratis en Android.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Viaje del Alma">
 <meta property="og:url" content="https://viajedelalma.app/app/">
@@ -47,6 +47,8 @@ h2{font-family:var(--display);font-weight:500;font-size:15px;letter-spacing:.24e
 .fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .fotos figure{position:relative}
 .fotos img{width:100%;aspect-ratio:36/44;object-fit:cover;border-radius:12px;display:block}
+.fotos.jardin{grid-template-columns:repeat(3,1fr)}
+.fotos.jardin img{aspect-ratio:9/16;height:auto;object-position:top}
 .fotos figcaption{font-size:14px;text-align:center;margin-top:4px;color:var(--niebla)}
 .pm{text-align:center;margin-bottom:6px}
 ul{list-style:none;border-top:1px solid var(--linea)}
@@ -103,7 +105,7 @@ footer a{color:var(--tenue)}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" media="screen and (min-width: 1024px)">
 <link rel="stylesheet" href="/escritorio.css?v=20261107-1" media="screen and (min-width: 1024px)">
 <link rel="stylesheet" href="/coleccion.css?v=1">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Viaje del Alma: Tarot y Ritual", "alternateName": "Viaje del Alma", "description": "App espiritual en español: ritual diario guiado por las fases de la luna, tarot de 78 cartas, oráculo, meditación y diario privado. Inspirada en la Wicca y las tradiciones celtas.", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "inLanguage": "es", "url": "https://viajedelalma.app/app/", "downloadUrl": "https://play.google.com/store/apps/details?id=com.viajedelalma.app", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Viaje del Alma: Tarot y Ritual", "alternateName": "Viaje del Alma", "description": "App espiritual en español para Android: El jardín de tu alma, un ritual diario interactivo y gratis, con la luna real, tarot de 78 cartas, oráculo, meditación y diario privado. Inspirada en la Wicca y las tradiciones celtas.", "operatingSystem": "Android", "applicationCategory": "LifestyleApplication", "inLanguage": "es", "url": "https://viajedelalma.app/app/", "downloadUrl": "https://play.google.com/store/apps/details?id=com.viajedelalma.app", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 <link rel="stylesheet" href="/movil.css?v=20261127-2" media="screen and (max-width: 1023px)">
 </head>
 <body data-vda-page="app">
@@ -123,14 +125,14 @@ footer a{color:var(--tenue)}
 
 <p class="vda-antetitulo vda-app-tipo">Tu práctica diaria</p>
 <h1>No hace falta ser bruja.<br>Hacen falta tres minutos.</h1>
-<p class="sub">Tu práctica espiritual diaria, en español.</p>
+<p class="sub">Tu práctica espiritual diaria, en español. En Android, ahora con El jardín de tu alma: tu ritual diario interactivo.</p>
 
 <!-- WEB-MOVIL-3011 (Aina, 30-nov): el botón va antes del vídeo para que se vea en la primera pantalla. -->
 <a class="cta" id="cta1" href="https://play.google.com/store/apps/details?id=com.viajedelalma.app&amp;referrer=utm%5Fsource%3Dweb%26utm%5Fmedium%3Dapp%26utm%5Fcampaign%3Dsin%5Fcampana" rel="noopener">Descárgala gratis en Google Play</a>
-<p class="nota">Ritual diario siempre gratis · Premium con 7 días de prueba</p>
+<p class="nota">Ritual diario gratis · Premium opcional, con 7 días de prueba</p>
 
 <div class="vbox">
-<video class="video" id="vid" src="anuncio.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Vídeo: lo que hay dentro de la app"></video>
+<video class="video" id="vid" src="renueva-jardin.mp4" poster="renueva-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Vídeo: El jardín de tu alma, el ritual diario interactivo de la app"></video>
 <button type="button" class="sonido" id="sonido" aria-pressed="false">🔊 Activar sonido</button>
 </div>
 
@@ -164,6 +166,14 @@ if(new URLSearchParams(location.search).get("utm_campaign")==="samhain_colectiva
 /* 26-oct · En iPhone, en la colectiva va primero (y relleno) el botón del navegador. */
 var w=document.getElementById("colWeb"),p=document.getElementById("colPlay");if(w&&p){w.classList.remove("col-sec");p.classList.add("col-sec");p.parentNode.insertBefore(w,p);}}}catch(e){}})();</script>
 
+<h2>El jardín de tu alma</h2>
+<p class="pm">Tu ritual diario, ahora interactivo en la app de Android. El jardín de tu alma: 42 prácticas interactivas, una al día, en seis capítulos. El ritual diario es gratis.</p>
+<div class="fotos jardin">
+<figure><img src="jardin-hoy.webp" alt="La tarjeta de El jardín de tu alma en Hoy: ¿qué necesitas hoy?" loading="lazy" width="540" height="960"><figcaption>Una intención, si quieres</figcaption></figure>
+<figure><img src="jardin-simbolos.webp" alt="Los símbolos para elegir: amatista, cuarzo, rosa y Algiz" loading="lazy" width="540" height="960"><figcaption>Elige tu símbolo</figcaption></figure>
+<figure><img src="jardin-velas.webp" alt="Tres velas encendidas en el altar del jardín" loading="lazy" width="540" height="960"><figcaption>Enciende tus velas</figcaption></figure>
+</div>
+
 <h2>Tu planta y tu mineral del mes</h2>
 <p class="pm">Cada mes, una planta y un mineral con su historia, su energía y un mini-ritual.</p>
 <div class="fotos">
@@ -175,7 +185,7 @@ var w=document.getElementById("colWeb"),p=document.getElementById("colPlay");if(
 
 <h2>Todo lo que hay dentro</h2>
 <ul class="vda-app-fichas">
-<li><b>1</b><span>ritual guiado cada día, de tres minutos <small>GRATIS</small></span></li>
+<li><b>42</b><span>prácticas de El jardín de tu alma en Android, una al día <small>GRATIS</small></span></li>
 <li><b>12 + 12</b><span>plantas y minerales, uno por mes</span></li>
 <li><b>78</b><span>cartas del tarot con su lectura <small>PREMIUM</small> · y tu carta del día <small>GRATIS</small></span></li>
 <li><b>1.728</b><span>horóscopos, por tu signo y tu luna · el tuyo cada día <small>GRATIS</small></span></li>
