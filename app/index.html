@@ -216,6 +216,7 @@ y un ritual sencillo para cada luna y cada sabbat.</p>
 <div class="campo">
 <label for="email" class="letra-chica" style="margin:0">Tu correo</label>
 <input type="email" id="email" placeholder="nombre@correo.com" autocomplete="email" required>
+<input type="text" id="trampa" name="vda_extra" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <button id="enviar" type="button">Quiero recibirlo</button>
 </div>
 <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
@@ -404,7 +405,8 @@ headers:{
 "Content-Type": "application/json",
 "Prefer": "return=minimal"
 },
-body: JSON.stringify({ email, origen: "web" })
+// Casilla trampa (19-dic-2026): solo la rellenan los robots; si llega, la base no guarda nada.
+body: JSON.stringify(Object.assign({ email, origen: "web", pagina: "app" }, document.getElementById("trampa").value.trim() ? { trampa: document.getElementById("trampa").value.trim() } : {}))
 });
 if (r.ok || r.status === 409){
 location.href = "/gracias.html";

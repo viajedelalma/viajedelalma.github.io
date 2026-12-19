@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gracias — Viaje del Alma</title>
-<meta name="description" content="Ya estás en la lista. Tu Calendario Lunar te espera.">
+<meta name="description" content="Casi está. Tu Calendario Lunar te espera.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#080614">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -276,7 +276,9 @@ display:grid;gap:13px;font-size:1.05rem;color:var(--niebla)}
       // descarta el repetido por eventID (= session_id).
       try { mideCompra(sesion); } catch (e) {}
     } else {
-      cuenta('lista-alta');
+      // 19-dic-2026: con la doble confirmación, llegar aquí es pedir el alta, no estar dentro.
+      // Las altas confirmadas se cuentan en el servidor (lista_correo), no en la página.
+      cuenta('lista-solicitud');
       try { window.vdaMeta && vdaMeta.track('Lead', { content_name: 'lista de correo' }); } catch (e) {}
     }
   });
@@ -301,8 +303,10 @@ display:grid;gap:13px;font-size:1.05rem;color:var(--niebla)}
 <div class="cielo" id="cielo" aria-hidden="true"></div>
 <main>
 <img class="logo" src="logo.png" alt="Viaje del Alma" width="92" height="92">
-<h1 id="titular">Ya estás en la lista</h1>
-<p class="sub" id="sub">Te escribiré cuando haya luna nueva, cuando llegue un sabbat y cuando pase algo que merezca la pena contarte. Sin prisa y sin ruido. Mientras tanto, la luna sigue su ciclo — y este regalo es para que lo camines con ella.</p>
+<!-- 19-dic-2026: doble confirmación de la lista. Quien llega de /app/ aún no está dentro:
+     tiene que pulsar el botón del correo. Quien viene de pagar ve otro titular (lo pone el script). -->
+<h1 id="titular">¡Casi está!</h1>
+<p class="sub" id="sub">Si no estabas ya en la lista, en unos minutos te llega un correo para confirmar que eres tú. Ábrelo y pulsa el botón (mira también en Promociones).</p>
 
 <!-- Solo con ?producto= en la URL: quien viene de pagar. Oculto por defecto,
      así que para quien se apunta a la lista esta página no cambia nada. -->
