@@ -600,7 +600,7 @@ footer p.redes .red-social-icono{display:block;width:24px;height:24px;flex:0 0 2
 <div class="prod-pie"><span class="btn btn-oro">Ver el jardín</span></div>
 </div>
 </a>
-<a class="prod nov-tarjeta" href="/rituales/yule/" data-goatcounter-click="portada-novedades-articulo-yule">
+<a class="prod nov-tarjeta" href="/rituales/yule/" data-hasta="2026-12-23T00:00:00+01:00" data-goatcounter-click="portada-novedades-articulo-yule">
 <img class="prod-img" src="/rituales/yule/img/yule-bosque-invierno.webp" width="1200" height="800" alt="Bosque nevado bajo un cielo violeta, con tres luces sobre un tronco de Yule." loading="lazy">
 <div class="prod-cuerpo">
 <span class="nov-etiqueta">Lectura gratuita</span>
@@ -616,6 +616,15 @@ footer p.redes .red-social-icono{display:block;width:24px;height:24px;flex:0 0 2
 <h3>Guía de Yule: Siete luces y una mañana</h3>
 <p class="prod-frase">69 páginas ilustradas: el ritual de la noche de Yule, ocho manualidades con su historia, tres recetas y siete noches con diario.</p>
 <div class="prod-pie"><p class="prod-precio">6,99 € · pago único</p><span class="btn btn-oro">Ver la guía por dentro</span></div>
+</div>
+</a>
+<a class="prod nov-tarjeta" href="/rituales/imbolc/" data-goatcounter-click="portada-novedades-articulo-imbolc">
+<img class="prod-img" src="/rituales/imbolc/img/imbolc.webp" width="1200" height="630" alt="Cruz de Brigid entre campanillas de invierno, musgo y un bosque iluminado por los primeros rayos del amanecer." loading="lazy">
+<div class="prod-cuerpo">
+<span class="nov-etiqueta">Lectura gratuita</span>
+<h3>Imbolc 2027: qué es y cómo celebrarlo en casa</h3>
+<p class="prod-frase">El 1 de febrero, la fiesta de Brigid: su historia, el cielo de esos días y siete gestos para recibir la luz que vuelve.</p>
+<div class="prod-pie"><span class="btn btn-borde">Leer el artículo</span></div>
 </div>
 </a>
 </div>
@@ -669,8 +678,16 @@ footer p.redes .red-social-icono{display:block;width:24px;height:24px;flex:0 0 2
 </div>
 <div id="rituales" style="margin-top:28px">
 <h3>Rituales de la Rueda del Año</h3>
-<p>Lecturas gratuitas para acompañar cada estación. <a href="/rituales/" data-goatcounter-click="portada-biblioteca">Ver toda la Biblioteca ›</a></p>
+<p>Lecturas gratuitas para acompañar cada estación: la Rueda del Año, la luna, el tarot, las plantas y los minerales. <a href="/rituales/" data-goatcounter-click="portada-biblioteca">Ver toda la Biblioteca ›</a></p>
 <div class="rituales-lista">
+<a class="ritual-tarjeta" href="/rituales/imbolc/" data-goatcounter-click="portada-articulo-imbolc">
+<img src="/rituales/imbolc/img/imbolc.webp" width="1200" height="630" alt="Cruz de Brigid entre campanillas de invierno, musgo y un bosque iluminado por los primeros rayos del amanecer." loading="lazy">
+<div><span class="nov-etiqueta">Lectura gratuita</span><h4>Imbolc 2027: qué es y cómo celebrarlo en casa</h4><span class="ritual-leer">Leer ›</span></div>
+</a>
+<a class="ritual-tarjeta" href="/rituales/rueda-del-ano/" data-goatcounter-click="portada-articulo-rueda">
+<img src="/rituales/rueda-del-ano/img/rueda-del-ano.webp" width="1200" height="630" alt="Rueda circular de bronce con elementos naturales de distintas estaciones sobre lino oscuro." loading="lazy">
+<div><span class="nov-etiqueta">Lectura gratuita</span><h4>La Rueda del Año: las ocho fiestas de 2027</h4><span class="ritual-leer">Leer ›</span></div>
+</a>
 <a class="ritual-tarjeta" href="/rituales/yule/" data-goatcounter-click="portada-articulo-yule">
 <img src="/rituales/yule/img/yule-bosque-invierno.webp" width="1200" height="800" alt="Bosque nevado y tronco de Yule con luces." loading="lazy">
 <div><span class="nov-etiqueta">Lectura gratuita</span><h4>Yule 2026: qué es, cuándo es y cómo celebrarlo en casa</h4><span class="ritual-leer">Leer ›</span></div>
@@ -990,6 +1007,9 @@ b.addEventListener("click",function(){if(b.getAttribute("aria-pressed")==="true"
 /* WEB-MOVIL-2911 · Un artículo que está en Novedades no se repite más abajo en
    «Rituales de la Rueda del Año». Cuando salga de Novedades, vuelve a verse aquí. */
 document.addEventListener('DOMContentLoaded', function () {
+  var ahora = Date.now();
+  /* 20-dic: una novedad con fecha de caducidad (data-hasta) se esconde sola y vuelve a la lista de abajo. */
+  document.querySelectorAll('#novedades a.nov-tarjeta[data-hasta]').forEach(function (a) { var fin = Date.parse(a.getAttribute('data-hasta')); if (isFinite(fin) && ahora >= fin) a.hidden = true; });
   var nov = {};
   document.querySelectorAll('#novedades a.nov-tarjeta:not([hidden])').forEach(function (a) { nov[a.getAttribute('href')] = 1; });
   document.querySelectorAll('#rituales a.ritual-tarjeta').forEach(function (a) { if (nov[a.getAttribute('href')]) a.hidden = true; });
