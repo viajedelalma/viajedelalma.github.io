@@ -1005,15 +1005,27 @@ b.addEventListener("click",function(){if(b.getAttribute("aria-pressed")==="true"
 </script>
 <script>
 /* WEB-MOVIL-2911 · Un artículo que está en Novedades no se repite más abajo en
-   «Rituales de la Rueda del Año». Cuando salga de Novedades, vuelve a verse aquí. */
-document.addEventListener('DOMContentLoaded', function () {
-  var ahora = Date.now();
-  /* 20-dic: una novedad con fecha de caducidad (data-hasta) se esconde sola y vuelve a la lista de abajo. */
-  document.querySelectorAll('#novedades a.nov-tarjeta[data-hasta]').forEach(function (a) { var fin = Date.parse(a.getAttribute('data-hasta')); if (isFinite(fin) && ahora >= fin) a.hidden = true; });
-  var nov = {};
-  document.querySelectorAll('#novedades a.nov-tarjeta:not([hidden])').forEach(function (a) { nov[a.getAttribute('href')] = 1; });
-  document.querySelectorAll('#rituales a.ritual-tarjeta').forEach(function (a) { if (nov[a.getAttribute('href')]) a.hidden = true; });
-});
+   «Rituales de la Rueda del Año». Cuando salga de Novedades, vuelve a verse aquí.
+   20-dic: una novedad con fecha de caducidad (data-hasta) se esconde sola, también
+   con la pestaña abierta: se recalcula al llegar el plazo y al volver a la página. */
+(function () {
+  var reloj = null;
+  function aplica() {
+    var ahora = Date.now(), proximo = Infinity, nov = {};
+    document.querySelectorAll('#novedades a.nov-tarjeta[data-hasta]').forEach(function (a) {
+      var fin = Date.parse(a.getAttribute('data-hasta'));
+      if (!isFinite(fin)) return;
+      if (ahora >= fin) a.hidden = true; else proximo = Math.min(proximo, fin);
+    });
+    document.querySelectorAll('#novedades a.nov-tarjeta:not([hidden])').forEach(function (a) { nov[a.getAttribute('href')] = 1; });
+    document.querySelectorAll('#rituales a.ritual-tarjeta').forEach(function (a) { a.hidden = !!nov[a.getAttribute('href')]; });
+    if (reloj) clearTimeout(reloj);
+    reloj = isFinite(proximo) ? setTimeout(aplica, Math.min(proximo - ahora + 1000, 2147483647)) : null;
+  }
+  document.addEventListener('DOMContentLoaded', aplica);
+  window.addEventListener('pageshow', aplica);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') aplica(); });
+})();
 </script>
 <script defer src="/yule/config.js"></script>
 <script defer src="/rituales/yule/guia.js"></script>

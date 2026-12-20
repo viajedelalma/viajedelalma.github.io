@@ -80,3 +80,16 @@ test('propuesta 47: Imbolc enlazado desde la portada, Yule, Samhain y el calenda
   assert.ok(novedades.includes('href="/rituales/imbolc/"'));
   assert.match(novedades, /href="\/rituales\/yule\/" data-hasta="2026-12-23T00:00:00\+01:00"/);
 });
+
+test('la caducidad de la tarjeta de Yule también se aplica con la pestaña abierta', () => {
+  const portada = read('index.html');
+  assert.match(portada, /visibilitychange/);
+  assert.match(portada, /setTimeout\(aplica/);
+  assert.match(portada, /a\.hidden = !!nov\[a\.getAttribute\('href'\)\]/);
+});
+
+test('lavanda: sin carbón dentro de casa y vela con su versión LED', () => {
+  const html = pagina('lavanda');
+  assert.doesNotMatch(html, /sobre un carbón/i);
+  assert.match(html, /vela LED o una lámpara/);
+});
