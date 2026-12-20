@@ -64,3 +64,7 @@ a:focus-visible{outline:2px solid #3C9AC4;outline-offset:4px}
   body[data-vda-page]>.envoltura{max-width:860px}
   .tarjetas{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Índice de secciones de la Biblioteca (20-dic-2026) */
+.indice{margin:16px 0 4px;font-size:.92rem;line-height:1.9;color:var(--tenue)}
+.indice a{color:var(--oro-claro);text-decoration:none;border-bottom:1px solid rgba(196,154,60,.35)}
+.indice a:hover{border-bottom-color:var(--oro)}
