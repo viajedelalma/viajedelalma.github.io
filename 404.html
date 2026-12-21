@@ -24,7 +24,8 @@
         var m = p.match(/^\/(web|web-prueba)(\/.*)?$/);
         if (m) {
           var resto = m[2] || "/";
-          l.replace("/" + m[1] + "/?ruta=" + encodeURIComponent(resto + l.search) + l.hash);
+          // /web-prueba/ se retiró el 21-dic-2026: quien la tenga guardada va a la app de verdad.
+          l.replace("/web/?ruta=" + encodeURIComponent(resto + l.search) + l.hash);
         }
       })();
     </script>
