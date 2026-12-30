@@ -484,8 +484,10 @@ input.addEventListener("keydown", e => { if (e.key === "Enter") btn.click(); });
      o desde la portada, el botón de iPhone llevaba a Google Play. Ahora solo los de Play; los de la
      app web llevan la misma campaña a /web/, que la guarda para la cuenta que se cree allí. */
   if(ref){
+    /* 30-dic · Los dos anuncios de Meta ANU-3012 abren la ficha de Play hecha para ellos (listing=anuncios). */
+    var ficha=q.get("utm_campaign")==="app_meta_3012" ? "&listing=anuncios" : "";
     document.querySelectorAll('a.cta[href*="play.google.com"]').forEach(function(a){
-      a.href="https://play.google.com/store/apps/details?id=com.viajedelalma.app&referrer="+encodeURIComponent(ref); });
+      a.href="https://play.google.com/store/apps/details?id=com.viajedelalma.app"+ficha+"&referrer="+encodeURIComponent(ref); });
     document.querySelectorAll('a.cta[href^="/web/"]').forEach(function(a){ a.href="/web/?"+ref; });
   }
 }catch(e){} })();
