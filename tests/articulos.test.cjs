@@ -10,7 +10,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 const articulos = [
   'rueda-del-ano', 'imbolc', 'ostara', 'beltane', 'litha', 'lughnasadh', 'mabon',
-  'luna-nueva', 'luna-llena', 'tarot-el-loco', 'tarot-el-carro', 'tarot-la-luna', 'lavanda', 'amatista',
+  'luna-nueva', 'luna-llena', 'tarot-el-loco', 'tarot-el-carro', 'tarot-la-luna', 'lavanda', 'amatista', 'tarot-si-o-no',
 ];
 const pagina = slug => read(`rituales/${slug}/index.html`);
 
